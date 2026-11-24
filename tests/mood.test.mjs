@@ -317,6 +317,12 @@ test('判据4：迁移后首次显示 = 停用前最后一次（备份留痕 + �
   assert.equal(after.timeline.length, 2, `应只剩 7 天内的两条，实际 ${after.timeline.length}`)
   assert.ok(Math.max(...ages) <= MOOD_MIGRATE_DAYS * DAY + 60000, '最旧的那条（10 天前）必须被丢掉')
 
+  // 衰减计时从迁移那一刻重新起算：刚迁完就跑 decay 不许把值抹回基线，
+  // 否则「迁移后首次显示 = 停用前最后一次」当场作废（实测踩过：27 天的旧计时一进来直接归 70）。
+  const migrated = readMoodFile(moodDir)
+  decay(migrated, now + 60000)
+  assert.equal(migrated.mood, expected.mood, '迁移后 1 分钟内的 decay 不许动数值')
+
   // 幂等：再跑一次直接跳过，文件一个字节都不动
   const textBefore = readFileSync(join(moodDir, MOOD_FILE), 'utf8')
   const again = migrateLegacyMood(moodDir, { now: now + 5000 })
