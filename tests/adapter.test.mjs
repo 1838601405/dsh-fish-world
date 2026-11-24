@@ -38,6 +38,9 @@ function fakeCtx() {
       handlers.set(name, fn)
       return () => {}
     },
+    // 心情内置（2026-11-24）需要宿主提供 ctx.interval 做半衰期定时衰减；
+    // 真宿主有 timer 服务就有这个方法，假 ctx 补齐才算「接线正常」。
+    interval(fn, ms) { return () => {} },
     effect(fn) { return fn() },
     inject(names, callback) {
       injected.push({ names, callback })

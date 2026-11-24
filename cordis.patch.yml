@@ -10,14 +10,5 @@
     - id: qq-bridge
       name: dsh-qq-bridge
 
-    # B 站能力安全默认：仅私信模式，不自动公开评论。
-    # dmUid 必须是数字（schema 是 natural），0 表示还没指定收件人；
-    # 写成空字符串会让这个 entry 直接校验失败、整块 B 站能力不激活。
-    - id: bili-scroll
-      name: dsh-bili-subagent
-      config:
-        enabled: true
-        dmMode: only
-        autoComment: false
-        dmUid: 0
-        mentionName: ""
+    # （2026-11-24：bili-scroll / dsh-bili-subagent 行已删——包早已卸载，每次插件操作
+    # 都报 Cannot find package。B 站能力走 dsh-bili-whale，file: vendor 本地 tarball。）

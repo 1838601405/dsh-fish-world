@@ -82,14 +82,19 @@ test('账本：同一件事上站着两个 mod 才算重复；absorbed 是接管
 
 test('鱼世界只登记自己实现的能力，不跟借手插件抢能力位', () => {
   const fish = MODPACK.find((mod) => mod.name === 'dsh-fish-world')
-  assert.deepEqual(fish.capabilities, ['fish'], '鱼世界只声明养鱼本体')
-  for (const cap of ['bili', 'cost', 'memory', 'mood', 'speak']) {
+  // 2026-11-24：心情内置进 lib/mood.mjs，mood 从「借手」挪到鱼世界名下。
+  assert.deepEqual(fish.capabilities, ['fish', 'mood'], '鱼世界声明养鱼本体 + 自己实现的心情')
+  for (const cap of ['bili', 'cost', 'memory', 'speak']) {
     assert.ok(!fish.capabilities.includes(cap), `鱼世界不该声明 ${cap}：那是上游插件在提供`)
   }
   // 这些是「借手」：留着、经鱼世界调用，绝不能被标成可退役。
-  for (const name of ['dsh-bili-whale', 'dsh-cost-meter', 'dsh-fish-memory', 'dsh-feiyu-mood', 'dsh-speak-up']) {
+  for (const name of ['dsh-bili-whale', 'dsh-cost-meter', 'dsh-fish-memory', 'dsh-speak-up']) {
     assert.equal(MODPACK.find((mod) => mod.name === name).role, 'borrowed', `${name} 是借手`)
   }
+  // 心情上游落成「接管」：能力并进鱼世界，原插件可退役，也不再算重复项。
+  const mood = MODPACK.find((mod) => mod.name === 'dsh-feiyu-mood')
+  assert.equal(mood.role, 'absorbed', 'dsh-feiyu-mood 是接管，不是借手')
+  assert.match(mood.retireTo, /lib\/mood\.mjs/)
 })
 
 test('账本：装了但没写进 bundles 的包，不能被说成「在加载列表里」', () => {
@@ -780,12 +785,18 @@ test('整合范围：就位与否按「真的装了」算，缺一个就算没�
   assert.deepEqual(douyin.missing, ['dsh-douyin-browser-local'])
   assert.match(douyin.note, /缺：dsh-douyin-browser-local/)
 
-  // 「鱼的状态」现在实话说靠 dsh-feiyu-mood 的 /state 撑着——它没装就该报缺，别装没事。
+  // 心情已内置（2026-11-24）：状态页只靠鱼世界自己 —— 上游插件卸干净了也照样就位。
   const noMood = readScope({ report: { mods: [{ name: 'dsh-fish-world', installed: true }] } })
   const status = noMood.groups.find((group) => group.id === 'fish').items.find((item) => item.id === 'status')
-  assert.equal(status.ready, false)
-  assert.deepEqual(status.missing, ['dsh-feiyu-mood'])
-  assert.match(status.note, /dsh-feiyu-mood/)
+  assert.equal(status.ready, true, '心情内置了，dsh-feiyu-mood 不在也不该报缺')
+  assert.deepEqual(status.missing, [])
+  assert.equal(status.note, '')
+  // 反过来：连鱼世界都不在，状态页才真的没有数据来源。
+  const noFish = readScope({ report: {} })
+  const statusNoFish = noFish.groups.find((group) => group.id === 'fish').items.find((item) => item.id === 'status')
+  assert.equal(statusNoFish.ready, false)
+  assert.deepEqual(statusNoFish.missing, ['dsh-fish-world'])
+  assert.match(statusNoFish.note, /dsh-fish-world/)
   // 整组都缺的时候 fish 那五件照样是就位（它们由鱼自己与 dsh-fish-tone 提供）。
   const fish = got.groups.find((group) => group.id === 'fish')
   assert.ok(fish.items.every((item) => item.ready))
@@ -914,20 +925,28 @@ test('退役预演：撑着点名要的东西要单独说——动作清单上�
     mods: [
       { name: 'dsh-fish-world', installed: true },
       { name: 'dsh-feiyu-mood', installed: true },
+      { name: 'dsh-bili-whale', installed: true },
       { name: 'dsh-bili-subagent', installed: true },
       { name: 'dsh-douyin-browser-local', installed: true },
     ],
-    duplicates: [{ capability: 'mood', label: '心情', keep: 'dsh-fish-world', members: ['dsh-fish-world', 'dsh-feiyu-mood'] }],
+    // B 站两条实现撞同一个能力位：subagent 是 anyOf 里的一条，停了 scope 就少一条腿。
+    duplicates: [{ capability: 'bili', label: 'B 站', keep: 'dsh-bili-whale', members: ['dsh-bili-whale', 'dsh-bili-subagent'] }],
   }
   const got = retireAdvice({ report, gates: {} })
-  const mood = got.groups[0].retiring[0]
-  assert.deepEqual(mood.scopeLost, [{ id: 'status', label: '鱼的状态' }])
+  const bili = got.groups[0].retiring[0]
+  assert.deepEqual(bili.scopeLost, [{ id: 'bili', label: 'B 站' }])
   assert.match(got.note, /撑着点名要的东西/)
 
-  // 动作清单确实看不见（status 没有 action），但这不代表「停了没事」。
-  const impact = retireImpact({ report, gates: {}, name: 'dsh-feiyu-mood' })
+  // 动作清单确实看不见（scope 那条没有 action），但这不代表「停了没事」。
+  const impact = retireImpact({ report, gates: {}, name: 'dsh-bili-subagent' })
   assert.equal(impact.ok, true)
   assert.ok((impact.scopeLost || []).length >= 1)
+
+  // 心情内置（2026-11-24）之后：停 dsh-feiyu-mood 既不失去 scope，也不再算「承重墙」。
+  const mood = retireImpact({ report, gates: {}, name: 'dsh-feiyu-mood' })
+  assert.equal(mood.ok, true)
+  assert.deepEqual(mood.scopeLost, [], '状态页由鱼世界自己撑，停上游不掉 scope')
+  assert.equal(mood.requiredBy, null, 'inlined 不算必需依赖')
 
   // 一件纯界面/纯重复、不撑 scope 的，就不该有 scopeLost。
   const report2 = { ...report, duplicates: [{ capability: 'desktop', label: '挂饰', keep: 'dsh-pet', members: ['dsh-pet', 'dsh-whale-widget'] }, { ...report.duplicates[0] }] }

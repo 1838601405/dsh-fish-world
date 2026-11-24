@@ -52,15 +52,15 @@ test('缺少前置插件时逐项提醒，并给出可执行的安装命令', ()
   const env = checkEnvironment({ home, profile: 'desktop', sourceDir })
 
   assert.equal(env.ok, false)
-  // 可选依赖（douyin 等）与内置依赖（sharp）不计入缺失
+  // 可选依赖（douyin 等）、内置依赖（sharp）与已内置的能力（心情，inlined）不计入缺失
   assert.deepEqual(env.missing, ALL.filter((name) => {
     const dep = DEPENDENCIES.find((item) => item.name === name)
-    return !dep.optional && !dep.core
+    return !dep.optional && !dep.core && !dep.inlined
   }))
   assert.ok(env.warnings.some((line) => line.includes('未安装依赖') && line.includes('dsh-qq-bridge')))
   for (const name of ALL) {
     const dep = DEPENDENCIES.find((item) => item.name === name)
-    if (dep.optional || dep.core) continue
+    if (dep.optional || dep.core || dep.inlined) continue
     assert.ok(
       env.hints.some((hint) => hint.command === `dsh plugin --profile desktop add ${dep.spec}`),
       `应给出 ${name} 的安装命令`,
