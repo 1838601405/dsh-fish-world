@@ -702,6 +702,33 @@ test('空间面板三路由：只认本机、开关闸拦在发请求前、转�
   assert.match(quota.json().error, /额度用完/)
 })
 
+test('对人的记录 GET 把超时与站点白名单一起回给面板（铁律④：配置里能改的就要看得见）', async () => {
+  const routes = buildRoutes({
+    loader: {}, market: {}, qq: {}, roles: fakeRoles(),
+    world: { status: () => ({ ok: true }) },
+    configStore: {
+      getConfig: () => ({
+        sherlock: { enabled: true, timeoutSec: 45, sites: ['GitHub', 'GitLab'] },
+      }),
+    },
+    personRecords: { summary: () => ({ ok: true, people: 0, platforms: {} }), list: () => [] },
+    sherlock: { status: async () => ({ ok: true, installed: true, version: '0.16.2', enabled: true }) },
+  })
+  const route = routes.find((item) => item.path === '/dsh-fish-world/world/person-records')
+  assert.ok(route, 'person-records 路由要在')
+
+  const res = response()
+  await route.handler(request({ method: 'GET' }), res)
+  assert.equal(res.statusCode, 200)
+  const value = res.json()
+  assert.equal(value.ok, true)
+  // 没有这两个字段时，面板上的超时/白名单就是摆设（改了也没处读）。
+  assert.equal(value.sherlock.timeoutSec, 45, '单站超时要回给面板')
+  assert.deepEqual(value.sherlock.sites, ['GitHub', 'GitLab'], '站点白名单要回给面板')
+  assert.equal(value.sherlock.enabled, true)
+  assert.equal(value.sherlock.installed, true)
+})
+
 test('unbound world read routes return readable ok:false instead of 500', async () => {
   const fail = () => { throw new Error('鱼的世界尚未绑定到工作区') }
   const world = {
