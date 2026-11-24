@@ -83,18 +83,21 @@ test('账本：同一件事上站着两个 mod 才算重复；absorbed 是接管
 test('鱼世界只登记自己实现的能力，不跟借手插件抢能力位', () => {
   const fish = MODPACK.find((mod) => mod.name === 'dsh-fish-world')
   // 2026-11-24：心情内置进 lib/mood.mjs，mood 从「借手」挪到鱼世界名下。
-  assert.deepEqual(fish.capabilities, ['fish', 'mood'], '鱼世界声明养鱼本体 + 自己实现的心情')
-  for (const cap of ['bili', 'cost', 'memory', 'speak']) {
+  assert.deepEqual(fish.capabilities, ['fish', 'mood', 'memory'], '鱼世界声明养鱼本体 + 自己实现的心情与记忆')
+  for (const cap of ['bili', 'cost', 'speak']) {
     assert.ok(!fish.capabilities.includes(cap), `鱼世界不该声明 ${cap}：那是上游插件在提供`)
   }
   // 这些是「借手」：留着、经鱼世界调用，绝不能被标成可退役。
-  for (const name of ['dsh-bili-whale', 'dsh-cost-meter', 'dsh-fish-memory', 'dsh-speak-up']) {
+  for (const name of ['dsh-bili-whale', 'dsh-cost-meter', 'dsh-speak-up']) {
     assert.equal(MODPACK.find((mod) => mod.name === name).role, 'borrowed', `${name} 是借手`)
   }
-  // 心情上游落成「接管」：能力并进鱼世界，原插件可退役，也不再算重复项。
+  // 心情、记忆上游都落成「接管」：能力并进鱼世界，原插件可退役，也不再算重复项。
   const mood = MODPACK.find((mod) => mod.name === 'dsh-feiyu-mood')
   assert.equal(mood.role, 'absorbed', 'dsh-feiyu-mood 是接管，不是借手')
   assert.match(mood.retireTo, /lib\/mood\.mjs/)
+  const memory = MODPACK.find((mod) => mod.name === 'dsh-fish-memory')
+  assert.equal(memory.role, 'absorbed', 'dsh-fish-memory 是接管，不是借手')
+  assert.match(memory.retireTo, /lib\/memory-write\.mjs/)
 })
 
 test('账本：装了但没写进 bundles 的包，不能被说成「在加载列表里」', () => {
@@ -632,7 +635,7 @@ test('操作手册要跟上新页面：整合包与并库都得有说明', () =>
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
   assert.match(readme, /## 鱼的整合包/, 'README 也要有这一节（对外说明与手册两处都在）')
 })
-test('动作清单要划清边界：这 44 条只是 fish_world 的动作，别的工具不在这一页', () => {
+test('动作清单要划清边界：这 45 条只是 fish_world 的动作，别的工具不在这一页', () => {
   const panel = readFileSync(join(ROOT, 'ui', 'panel.js'), 'utf8')
   assert.match(panel, /这张清单只覆盖 fish_world 这一个工具的动作/)
   // read_animation 是鱼世界自己注册的；read_image 是宿主内置的 —— 两者来源不同，不能并成一句。
@@ -720,8 +723,9 @@ test('退役预演：必需依赖要标出来，非必需的不标', () => {
     installed: { 'dsh-fish-world': '0.2.0', 'dsh-fish-memory': '1.3.7', 'dsh-bili-whale': '0.4.6', 'dsh-bili-subagent': '0.8.7', 'dsh-token-diet': '0.1.0' },
   })
   const report = readModpack({ home, profile: 'desktop' })
-  // fish-memory 在 env.DEPENDENCIES 里且非 optional → 必需
-  assert.ok(retireImpact({ report, name: 'dsh-fish-memory' }).requiredBy)
+  // 记忆已内置（2026-11-24，lib/memory-write.mjs）：上游停掉不再影响任何动作 → 不是必需。
+  // 原来这里是断言 requiredBy 非空（「fish-memory 在 env.DEPENDENCIES 里且非 optional」）。
+  assert.equal(retireImpact({ report, name: 'dsh-fish-memory' }).requiredBy, null)
   // B 站真源已切到 bili-whale（2026-10-29 决策，见 env.mjs 的 DEPENDENCIES）：
   // 它是非 optional 的前置 → 必需；bili-subagent 降为 optional → 不是必需。
   assert.ok(retireImpact({ report, name: 'dsh-bili-whale' }).requiredBy)
@@ -742,9 +746,9 @@ test('整合范围：点名要的十四件事都有位置，微信单独标缺�
     'knowledge', 'vector', 'stickers', 'links', 'digest',
     'qq', 'wechat', 'douyin', 'bili',
   ])
-  // 每日记忆摘要：由鱼的世界聚合 dsh-fish-memory 的会话库，两条都得点名。
+  // 每日记忆摘要：读取与写入端都在鱼世界（内置），不再点名 dsh-fish-memory。
   const digest = flat.find((item) => item.id === 'digest')
-  assert.deepEqual(digest.by, ['dsh-fish-memory', 'dsh-fish-world'])
+  assert.deepEqual(digest.by, ['dsh-fish-world'])
   // 每项都得说清「谁给的」，不能只写个名字。
   for (const item of flat) {
     assert.ok(Array.isArray(item.by) && item.by.length, `${item.id} 没说由哪个插件提供`)
@@ -779,7 +783,7 @@ test('整合范围：就位与否按「真的装了」算，缺一个就算没�
   }
   const got = readScope({ report })
   assert.equal(got.counts.total, 14)
-  assert.equal(got.counts.missing, 3, '抖音、微信与记忆摘要的 dsh-fish-memory 都缺')
+  assert.equal(got.counts.missing, 2, '抖音与微信缺；记忆已内置，不再算缺')
   const douyin = got.groups.find((group) => group.id === 'platform').items.find((item) => item.id === 'douyin')
   assert.equal(douyin.ready, false)
   assert.deepEqual(douyin.missing, ['dsh-douyin-browser-local'])

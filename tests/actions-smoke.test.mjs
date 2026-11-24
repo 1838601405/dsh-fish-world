@@ -1,4 +1,4 @@
-// 45 个动作的冒烟：每条都真调一次，只看「有没有走到实现」。
+// 46 个动作的冒烟：每条都真调一次，只看「有没有走到实现」。
 //
 // 为什么值得写：`stickers` 曾经是个死分支——`[].filter(...)` 对空数组过滤，永远回
 // 「没有匹配的表情图」。它一直可调、一直"成功"，只是永远没内容。这类假成功，
@@ -8,7 +8,13 @@
 //  3. 成功时 content 不能是空串（空 = 用户什么也看不到）。
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { buildEcosystemTool } from '../lib/tool.mjs'
+
+/** remember 会真的落盘：给它一个临时家，别写进本机真实的记忆库。 */
+const MEMORY_HOME = mkdtempSync(join(tmpdir(), 'fw-mem-smoke-'))
 
 /** 环境检查结果的完整形状：environmentView() 会读 wiring / config / warnings / hints / home 等字段。 */
 function smEnv() {
@@ -34,6 +40,7 @@ const TODAY = new Date().toISOString()
 function buildTool(overrides = {}) {
   const audits = []
   const base = {
+    memoryHome: MEMORY_HOME,
     loader: {
       list: () => [{ id: 'demo-ext', version: '1.0.0', kind: 'skill', status: 'loaded' }],
       status: async () => ({ version: '0.2.0', extensions: [], tools: [], bridge: { masterSwitch: true, trial: false, napCat: 'http://127.0.0.1:3000' }, roles: { current: { name: '鱼' } } }),
@@ -178,13 +185,14 @@ const ARGS = {
   'qzone-comment': { tid: 'f1', text: '评论' },
   'qzone-reply': { tid: 'f1', commentId: 'c1', text: '回复' },
   video: { op: 'health' },
+  remember: { text: '冒烟测试写下的一条记忆' },
 }
 
 const ACTIONS = [
   'status', 'list', 'enable', 'disable', 'reload', 'send', 'persona', 'stickers', 'history', 'forward',
   'qq-status', 'sticker-list', 'sticker-collect', 'sticker-send', 'sticker-sync', 'sticker-tags', 'sticker-remove',
   'link-list', 'link-collect', 'link-remove', 'world', 'relations', 'diary', 'diary-comment-ack',
-  'wish', 'growth', 'platforms', 'activity', 'record', 'know', 'doctor', 'env-check',
+  'wish', 'growth', 'platforms', 'activity', 'record', 'remember', 'know', 'doctor', 'env-check',
   'qzone-status', 'qzone-feeds', 'qzone-comments', 'qzone-post', 'qzone-diary', 'qzone-like',
   'qzone-comment', 'qzone-reply', 'astrbot-tools', 'astrbot-tool', 'qqagent-tools', 'qqagent-tool',
   'video',
