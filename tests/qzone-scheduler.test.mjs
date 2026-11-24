@@ -72,6 +72,12 @@ test('Qzone timer only queues a diary prompt to the owner agent, with persistent
     assert.equal(followups.length, 1)
     assert.equal(followups[0].source.kind, 'system')
     assert.match(followups[0].content[0].text, /qzone-diary/)
+    // 2026-11-24：顺序反过来 —— 先逛一遍（点赞/评论），再看自己的批注，最后才写日记。
+    // 主人原话：「赞和评论都还没……这个很ai」。只回自己的批注不算互动。
+    const prompt = followups[0].content[0].text
+    assert.match(prompt, /qzone-feeds/)
+    assert.match(prompt, /点赞或评论/)
+    assert.ok(prompt.indexOf('qzone-feeds') < prompt.indexOf('qzone-diary'), '要先逛再写')
     assert.deepEqual(flushed, [ownerSession])
 
     diaryTimer.fn()
