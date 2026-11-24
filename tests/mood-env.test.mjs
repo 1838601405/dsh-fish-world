@@ -38,9 +38,14 @@ test('判据3：env 体检不再报缺 dsh-feiyu-mood，也不提示安装它', 
     assert.equal(mood.found, true, '内置 = 已就位')
     assert.equal(mood.version, 'inlined', '没装包时如实标 inlined，别显示成未安装')
 
-    // 断档显式：记忆还没内置，缺了照旧报（这条正是主人要的「断档期真实状态」）
-    assert.equal(env.missing.includes('dsh-fish-memory'), true)
-    assert.ok(env.hints.some((hint) => String(hint.command || '').includes('dsh-fish-memory')), '记忆缺了还得提示装')
+    // 记忆也内置了（2026-11-24，lib/memory-write.mjs）：不再算缺失，也不提示装。
+    // 原来这里是「断档显式：记忆还没内置，缺了照旧报」——写入端补上后那条作废。
+    assert.equal(env.missing.includes('dsh-fish-memory'), false, '记忆已内置，不该算缺失')
+    assert.ok(!env.hints.some((hint) => String(hint.command || '').includes('dsh-fish-memory')), '不该给安装命令')
+    const mem = env.packages.find((item) => item.name === 'dsh-fish-memory')
+    assert.ok(mem, '包清单里仍要列出来（面板要显示「已内置」）')
+    assert.equal(mem.inlined, true)
+    assert.equal(mem.found, true, '内置 = 已就位')
   } finally {
     rmSync(home, { recursive: true, force: true })
   }
