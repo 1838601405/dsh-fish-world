@@ -25,7 +25,7 @@
   3. **只判主人会话**：上游靠 `targetSession` 配置指定，这里没有配置文件，写死「主人会话」（心情属于鱼自己，旁路会话不烧 token）。
   4. **名字写死**：判断 prompt 里的自称 / 称呼由配置项变成常量 `MOOD_SELF_NAME = '蓝鲸娘'`、`MOOD_OWNER_NAME = '主人'`；`selfAliases` 留空（不走别名行）。
   5. **`autoJudge` 变常量**：`MOOD_AUTO_JUDGE = true`（上游是配置项）。
-  6. **新增一次性幂等迁移** `migrateLegacyMood`：心情.json 不存在 && state.json 存在 → 先备份 `state.json.bak-YYYYMMDD-HHmmss` → 只搬「collectMood 当时会选中的那条 best」+ 最近 7 天时间线，其余丢弃；重复调用直接跳过。
+  6. **新增一次性幂等迁移** `migrateLegacyMood`：心情.json 不存在 && state.json 存在 → 先备份 `state.json.bak-YYYYMMDD-HHmmss` → 只搬「collectMood 当时会选中的那条 best」+ 最近 7 天时间线，其余丢弃；重复调用直接跳过。**衰减计时（lastDecayAt）从迁移那一刻重新起算**，不沿用旧值 —— 实测真机那份 best 的时间是 10-28（隔了 27 天），沿用旧计时会把刚搬来的值当场抹回基线，判据 4 当场作废（2026-11-24 第一次真机迁移踩到，已修）。
   7. **新增断档信号**：面板读数多一个 `disabled` 字段（心情.json 不存在 = 内置没落地 = 心情能力停用），**不退回**旧 `state.json` 的冻结值。
   8. **不做的两件**：不注入 systemPrompt（心情不进她的嘴，只进面板）、不写任何上游轮询 / 更新监控（上游更新主人自己每周看）。
 - **最后一次核对上游**：2026-11-24（抄的就是这一天；此后未再核对）。
