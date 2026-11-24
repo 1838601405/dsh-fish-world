@@ -69,8 +69,9 @@ test('AstrBot 接管 QQ 时不会连带放宽其他必需依赖', () => {
   const home = bareHome()
   try {
     const result = check(home, { enabled: true, useForQQ: true })
-    // 心情、记忆这些和 QQ 通道无关，缺了还是要报。
-    assert.equal(result.missing.includes('dsh-feiyu-mood'), true)
+    // 心情已内置（inlined，2026-11-24）：它不再是依赖，缺不缺都不该报；
+    // 记忆还没内置，和 QQ 通道无关，缺了照样要报。
+    assert.equal(result.missing.includes('dsh-feiyu-mood'), false, '心情已内置，不算缺失')
     assert.equal(result.missing.includes('dsh-fish-memory'), true)
   } finally {
     rmSync(home, { recursive: true, force: true })

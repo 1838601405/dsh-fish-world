@@ -54,24 +54,27 @@ test('Qzone timer only queues a diary prompt to the owner agent, with persistent
   store.saveConfig({ extensionDirs: [join(home, 'plugin-ecosystem', 'skills'), join(home, 'plugin-ecosystem', 'plugins')] })
   const adapter = createAdapter(ctx, { home, configStore: store })
   try {
-    // 现在有两条计时器：diary 提醒（15 分钟）+ 每日记忆摘要（10 分钟）。
-    // 顺序即注册顺序：diary 先（它在这次改动之前就在），digest 后。
-    assert.equal(timers.length, 2)
-    assert.equal(timers[0].ms, 15 * 60 * 1000)
-    assert.equal(timers[1].ms, 10 * 60 * 1000, '记忆摘要计时器每 10 分钟检查一次日期变更')
+    // 心情内置（2026-11-24）多注册了一条半衰期衰减定时器（5 分钟一跳）：
+    // 现在三条 —— diary 15 分 / digest 10 分 / 心情衰减 5 分。按周期认，不按下标认。
+    const diaryTimer = timers.find((t) => t.ms === 15 * 60 * 1000)
+    const digestTimer = timers.find((t) => t.ms === 10 * 60 * 1000)
+    const moodTimer = timers.find((t) => t.ms === 5 * 60 * 1000)
+    assert.ok(diaryTimer, '日记提醒计时器（15 分钟）要在')
+    assert.ok(digestTimer, '记忆摘要计时器（10 分钟）要在')
+    assert.ok(moodTimer, '心情衰减计时器（5 分钟）要在')
     const stateFile = join(adapter.world.root(), '安全与审计', 'qzone-actions.json')
     const state = JSON.parse(readFileSync(stateFile, 'utf8'))
     state.createdAt = Date.now() - 25 * 60 * 60 * 1000
     writeFileSync(stateFile, JSON.stringify(state))
 
-    timers[0].fn()
+    diaryTimer.fn()
     await new Promise((resolve) => setTimeout(resolve, 0))
     assert.equal(followups.length, 1)
     assert.equal(followups[0].source.kind, 'system')
     assert.match(followups[0].content[0].text, /qzone-diary/)
     assert.deepEqual(flushed, [ownerSession])
 
-    timers[0].fn()
+    diaryTimer.fn()
     await new Promise((resolve) => setTimeout(resolve, 0))
     assert.equal(followups.length, 1, 'cooldown prevents duplicate reminder turns')
   } finally {
