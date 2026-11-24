@@ -77,7 +77,7 @@
 
 在 DSH 的插件管理器中安装仓库 `github:<GitHub 用户或组织>/dsh-fish-world`。安装后只启用 `dsh-fish-world` 这个顶层 bundle。
 
-> **关于配套插件**：QQ 桥、心情、鱼的记忆、B 站这几个包**不在 `dependencies` 里**，而是声明为可选的 `peerDependencies`。
+> **关于配套插件**：QQ 桥、B 站这两个包**不在 `dependencies` 里**，而是声明为可选的 `peerDependencies`。心情与记忆已经内置进本插件（`lib/mood.mjs` / `lib/memory-write.mjs`），不再需要单独装上游。
 >
 > 原因：DSH 的包管理器开着 `blockExoticSubdeps`，而这些包只发布在 GitHub（`github:owner/repo`）。一旦写进 `dependencies`，它们就成了「异源子依赖」，pnpm 会直接拒绝安装（`ERR_PNPM_EXOTIC_SUBDEP`），插件根本装不上。
 >
@@ -112,7 +112,7 @@ node scripts/install-desktop.mjs --uninstall
 
 ## 依赖自检
 
-本插件依赖 4 个独立发布的前置插件：QQ 桥、心情面板、鱼的记忆（`dsh-fish-memory`）、B 站能力（`dsh-bili-whale`）。新版平台页只保留 QQ / B 站；微信、抖音不渲染，也不再作为平台范围。缺少必需依赖时，插件会在启动、打开面板、调用工具和渲染系统提示词时提醒；依赖装齐后**完全安静**。
+本插件依赖 2 个独立发布的前置插件：QQ 桥、B 站能力（`dsh-bili-whale`）。心情与鱼的记忆已经内置（`lib/mood.mjs` / `lib/memory-write.mjs`），不再需要装上游。新版平台页只保留 QQ / B 站；微信、抖音不渲染，也不再作为平台范围。缺少必需依赖时，插件会在启动、打开面板、调用工具和渲染系统提示词时提醒；依赖装齐后**完全安静**。
 
 > **接入 AstrBot 时无需 `dsh-qq-bridge`**：当你在鱼世界的「设置 → AstrBot 接入」里启用 AstrBot 作为 QQ 通道后，鱼的世界会通过本地的 `astrbot_plugin_fishworld_bridge` 去调用 AstrBot 的 OneBot 适配器，因此可以卸载 `dsh-qq-bridge`。如果你仍想保留它，两套方案也可以共存：只要 AstrBot 通道的开关打开，所有 QQ 消息都会优先走 AstrBot，不再向 dsh-qq-bridge 发起任何请求。
 

@@ -29,3 +29,24 @@
   7. **新增断档信号**：面板读数多一个 `disabled` 字段（心情.json 不存在 = 内置没落地 = 心情能力停用），**不退回**旧 `state.json` 的冻结值。
   8. **不做的两件**：不注入 systemPrompt（心情不进她的嘴，只进面板）、不写任何上游轮询 / 更新监控（上游更新主人自己每周看）。
 - **最后一次核对上游**：2026-11-24（抄的就是这一天；此后未再核对）。
+
+---
+
+## dsh-fish-memory（记忆：写入端）
+
+- **上游**：<https://github.com/Yuuyuko-uu/dsh-fish-memory> · 「Yuuyuko-uu 插件许可 1.2」（允许安装/修改/商用；再分发代码或实质部分须保留许可、在 README 写明派生来源并说明改动）· 作者 Yuuyuko-uu
+- **参考的版本**：npm `dsh-fish-memory@1.6.6`（2026-11-24 从 npm 取 tarball —— 本机当时已经没装这个包）
+- **没有复制代码**：`lib/memory-write.mjs` 是独立写的写入端。只按它的**数据文件格式**对齐：
+  - 文件：`$DSH_HOME/fish-memory/session-<会话id>.json`，顶层 `version / policy / memories / traces / deleted`；
+  - 条目：`id / text / at / createdAt / category / importance / emotion / tags / source / reinforcedAt / lastReinforcedDay / related`，可选 `事实键`；
+  - 房间线索：读取端的 `roomOfSession` 从 `traces[].query` 里认 `group:xxx` / `private:xxx`，所以写入时补一条 `{ query: chatKey, kind: 'write' }`。
+  这么做是为了让读取端（`lib/memory-hub.mjs` 的召回、`lib/memory-digest.mjs` 的每日摘要、提示词里那段「你记得的事」）一行都不用改，旧记忆也不丢。
+- **为什么要有**：2026-11-24 主人拍板卸掉上游（和心情一起，理由是重复的第二套）。但读取端一直在、写入端没了 —— 卸完以后**读得到、写不进去**，新对话不再产生记忆。这一层补的是写入。
+- **我们改了哪几处（与上游的口径差异）**：
+  1. **靠工具调用记，不额外调模型**：鱼自己调 `fish_world(action=remember)`；上游也是「常驻提示告诉她该记就直接记」的机制，我们照这个思路，但入口并进鱼世界已有的 `fish_world` 工具，不再注册独立工具（工具列表不膨胀）。
+  2. **上限写死代码常量**：`MEMORY_MAX_ITEMS = 2000`，每次写入裁剪；没有上游那套 policy 面板（每日配额 / 半衰期调节）。
+  3. **坏文件不覆盖**：会话库解析失败就报错返回，不整份重写（上游是读出来改完再写回）。
+  4. **写入 trace**：见上，为了重启后仍能认出这份库属于哪个房间。
+  5. **没有搬的**：设置页与 `client.js`、扩词 / 提炼 / 检索那一整套（读取端本来就是我们自己的 `memory-hub`）、`selfupdate.mjs`、Web UI 路由、默认开关与迁移逻辑。
+- **许可要求**：因为没有把上游代码放进仓库，不触发许可第 5 条的再分发义务；来源、版本与差异仍在此登记，`THIRD-PARTY-NOTICES.md` 有同一条。
+- **最后一次核对上游**：2026-11-24（参考的就是这一天的 npm 包）。
