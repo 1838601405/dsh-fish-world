@@ -1,11 +1,11 @@
 // 投递兜底的模型通道判据。
 //
-// 2026-11-20 真机踩到：platforms.chatApi.enabled=false（主人故意关掉群聊 API，
-// 让群聊走 DSH 会话）⇒ deliverViaChatApi 里的 chatApi.enabled() 一票否决
-// ⇒ 场景 B（会话说没打开）永远回不了，错误只说「聊天 API 已关闭」。
+// 2026-11-20 真机踩到：platforms.chatApi.enabled=false ⇒ deliverViaChatApi 里的
+// chatApi.enabled() 一票否决 ⇒ 场景 B（会话说没打开）永远回不了，错误只说「聊天 API 已关闭」。
 //
 // 语义区分：
-//   platforms.chatApi.enabled = 「群聊/好友私聊由鱼世界直接调 API」—— 可以关
+//   platforms.chatApi.enabled = 「主人私聊没绑会话时要不要 API 兜底」—— 可以关
+//   群聊/非主人私聊          = 恒走无工具 API（权限边界，不看开关 —— 2026-11-26 B7 修复）
 //   主人私聊的 API 兜底        = 「会话不在时别让人白等」—— 必须有
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -52,13 +52,25 @@ test('deliverApi 实例把 enabled 强制为 true（源码级）', () => {
   assert.match(block, /configStore\.getConfig\(\)\.chatApi/, '要复用同一份 chatApi 配置')
 })
 
-test('群聊路由判断仍用原 chatApi（没有被顺手改掉）', () => {
-  // shouldUseChatApi 的 enabled 判断是「群聊走不走 API」，这条语义不能变
-  const i = src.indexOf('function shouldUseChatApi')
-  assert.ok(i > 0)
-  const body = src.slice(i, i + 900)
-  assert.match(body, /if \(!chatApi\.enabled\(\)\) return false/,
-    '群聊路由要仍受 platforms.chatApi.enabled 控制')
+test('群聊路由不受 enabled 控制（B7 权限边界，源码级）', () => {
+  // ★ 2026-11-26 治理：旧语义「enabled 关着 → 群聊进 DSH 会话」是权限漏洞
+  //   （非主人借会话拿工具），已作废。现在：群聊无条件无工具 API；
+  //   enabled 只关「主人私聊没绑会话时要不要 API 兜底」。
+  const chatApiSrc = readFileSync('lib/chat-api.mjs', 'utf8')
+  const i = chatApiSrc.indexOf('function shouldUseChatApi')
+  assert.ok(i > 0, 'chat-api.mjs 要有 shouldUseChatApi')
+  const body = chatApiSrc.slice(i, i + 900)
+  assert.doesNotMatch(body, /enabled !== true\) return false/,
+    '群聊路由不许被 enabled 一票否决（那会让群聊掉进 DSH 会话）')
+  assert.match(body, /k !== 'private'\) return true/,
+    '群聊必须无条件走无工具 API（权限边界）')
+
+  // 调用处（index.js）也不该再挡一次 chatApi.enabled
+  const j = src.indexOf('function shouldUseChatApi')
+  assert.ok(j > 0, 'index.js 要有路由包装')
+  const wrap = src.slice(j, j + 700)
+  assert.doesNotMatch(wrap, /chatApi\.enabled\(\)\) return false/,
+    '不许在路由处再挡 chatApi.enabled（权限漏洞 B7 已摘）')
 })
 
 // ══════════ 验收 1（多端①）：QQ 那条路的输出与改动前逐字节一致 ══════════

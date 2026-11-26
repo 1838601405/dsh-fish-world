@@ -38,8 +38,12 @@ test('路由：主人私聊按「有没有会话」分派，群聊 / 好友固�
   // 群聊：一直走 API（哪怕说话的是主人号）
   assert.equal(shouldUseChatApi({ kind: 'group', userId: '10000001', ownerQQ: '10000001', ownerSession: 'session-abc', enabled: true }), true)
 
-  // 总开关关着一律不走 API
-  assert.equal(shouldUseChatApi({ kind: 'group', userId: '1', ownerQQ: '1', ownerSession: '', enabled: false }), false)
+  // ★ 2026-11-26 治理 B7：群聊**不看总开关** —— 开关只关「主人私聊没绑会话时的 API 兜底」。
+  //   旧实现 enabled=false 会把群聊掉进 DSH 会话，非主人也借会话拿到工具（权限漏洞）。
+  assert.equal(shouldUseChatApi({ kind: 'group', userId: '1', ownerQQ: '1', ownerSession: '', enabled: false }), true)
+
+  // 主人私聊 + 没绑会话 + 开关关着 → 不走 API 直回（走会话链，没会话时由兜底接）
+  assert.equal(shouldUseChatApi({ kind: 'private', userId: '10000001', ownerQQ: '10000001', ownerSession: '', enabled: false }), false)
 })
 
 test('ownerReplyMode：有会话 session，没会话 api', () => {
@@ -74,6 +78,10 @@ test('reply：带密钥、打到 /chat/completions、返回文本', async () => 
   const body = JSON.parse(seen.init.body)
   assert.equal(body.stream, false)
   assert.equal(body.model, 'group/cheap-first')
+  // ★ B7 判据：API 这条路**没有 tools** —— 群聊/非主人即使走了 API，模型也无手可动，
+  //   不会有「我删了」这种工具口径的回话。
+  assert.equal(body.tools, undefined, 'API 请求体不许带 tools（无手的权限边界）')
+  assert.doesNotMatch(seen.init.body, /tools/, '请求体里不许出现 tools 字样')
   delete process.env.FW_CHAT_TEST_KEY
 })
 
