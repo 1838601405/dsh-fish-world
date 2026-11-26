@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 
-import { createChatContext, trimHistory } from '../lib/chat-context.mjs'
+import { createChatContext, trimHistory, truncateContent } from '../lib/chat-context.mjs'
 
 test('trimHistory：条数上限 + 字符上限，丢掉最旧的', () => {
   const list = Array.from({ length: 30 }, (_, i) => ({
@@ -140,4 +140,35 @@ test('★★ §3.1 时间感的落点：lastAt 跨读写保持 + 只在显式给
   ctx.patchState('group:t', { round: 5 })
   assert.equal(ctx.state('group:t').lastAt, 1700000000000, '★ 没给就不覆盖')
   assert.equal(ctx.state('group:t').round, 5)
+})
+
+// ══════════ B4/B5/B6（2026-11-27 审计真修；B1-B3 经核对是误判，见提交说明）══════════
+
+test('★ B4：裁剪不许把历史裁成「以 assistant 开头」', () => {
+  const list = Array.from({ length: 30 }, (_, i) => ({
+    role: i % 2 ? 'assistant' : 'user',
+    content: 'y' + i,
+  }))
+  // limit=9（奇数）⇒ slice(-9) 从 assistant 起；不处理就会以 assistant 开头
+  const kept = trimHistory(list, { limit: 9, maxChars: 100000 })
+  assert.equal(kept[0].role, 'user', '★★ 历史必须从 user 起（否则模型当成“我刚说过”往下续）')
+  assert.ok(kept.length > 0)
+})
+
+test('★ B5：最后一条本身超长时，maxChars 不能被绕过（要截内容）', () => {
+  const kept = trimHistory([{ role: 'user', content: 'z'.repeat(5000) }], { limit: 10, maxChars: 1000 })
+  assert.equal(kept.length, 1)
+  assert.ok(kept[0].content.length <= 1000, '★★ 单条超长要截到上限内，不能整条放行')
+  assert.match(kept[0].content, /中间省略/, '★ 保留省略标记')
+  assert.equal(truncateContent('abc', 10), 'abc', '★ 不超长就不动')
+})
+
+test('★ B6：写失败要能留痕（不许静默 return false 就算完）', () => {
+  const badHome = join(mkdtempSync(join(tmpdir(), 'fw-chat-ctx-b6-')), 'a-file')
+  writeFileSync(badHome, 'x') // 拿「文件」当 home ⇒ 目录建不出来 ⇒ write 必抛
+  const errors = []
+  const ctx = createChatContext({ home: badHome, onWriteError: (info) => errors.push(info) })
+  ctx.append('group:bad', { role: 'user', content: 'hi' }, { limit: 5, maxChars: 1000 })
+  assert.ok(errors.length >= 1, '★★ 写失败必须回调留痕（M20 不许假成功）')
+  assert.ok(errors[0].error, '★ 带原始 error')
 })
