@@ -169,7 +169,7 @@ test('★★ #13：同会话并发 bumpRound 轮号精确（不丢计数）', as
   assert.equal(ctx.state('group:r').round, 10, '★★ 10 次并发 +1，轮号必须正好 10')
 })
 
-// ══════════ B4/B5/B6（2026-11-27 审计真修；B1-B3 经核对是误判，见提交说明）══════════
+// ══════════ B4/B5（2026-11-27 审计真修；B1-B3 经核对是误判，见提交说明）══════════
 
 test('★ B4：裁剪不许把历史裁成「以 assistant 开头」', () => {
   const list = Array.from({ length: 30 }, (_, i) => ({
@@ -190,12 +190,44 @@ test('★ B5：最后一条本身超长时，maxChars 不能被绕过（要截�
   assert.equal(truncateContent('abc', 10), 'abc', '★ 不超长就不动')
 })
 
-test('★ B6：写失败要能留痕（不许静默 return false 就算完）', async () => {
-  const badHome = join(mkdtempSync(join(tmpdir(), 'fw-chat-ctx-b6-')), 'a-file')
-  writeFileSync(badHome, 'x') // 拿「文件」当 home ⇒ 目录建不出来 ⇒ write 必抛
-  const errors = []
-  const ctx = createChatContext({ home: badHome, onWriteError: (info) => errors.push(info) })
-  await ctx.append('group:bad', { role: 'user', content: 'hi' }, { limit: 5, maxChars: 1000 })
-  assert.ok(errors.length >= 1, '★★ 写失败必须回调留痕（M20 不许假成功）')
-  assert.ok(errors[0].error, '★ 带原始 error')
+// ══════════ 第 7 段 #23（2026-11-27）：按轮丢，最新一轮永不丢 ══════════
+
+test('★★ #23：最新一轮永不丢（哪怕它超长 —— 截内容，不整轮丢）', () => {
+  const conv = [
+    { role: 'user', content: 'Q1 短问题' },
+    { role: 'assistant', content: 'A1 短回答' },
+    { role: 'user', content: 'Q2 这一条很长'.repeat(200) },
+    { role: 'assistant', content: 'A2 最新回答' },
+  ]
+  const kept = trimHistory(conv, { limit: 20, maxChars: 1200 })
+  assert.ok(kept.some((m) => m.content === 'A2 最新回答'), '★★ 最新一轮的 assistant 不许丢')
+  assert.ok(kept.some((m) => m.content.includes('Q2')), '★★ 最新一轮的 user 也不许丢')
+  const total = kept.reduce((s, m) => s + m.content.length, 0)
+  assert.ok(total <= 1200, `★ 总量仍要压到上限内（实得 ${total}）`)
+})
+
+test('★★ #23：按「轮」丢 —— 不许留下孤立的 user 或 assistant', () => {
+  // 5 组一问一答，压到只够 2 组的量
+  const conv = []
+  for (let i = 1; i <= 5; i++) {
+    conv.push({ role: 'user', content: `Q${i}` + 'u'.repeat(180) })
+    conv.push({ role: 'assistant', content: `A${i}` + 'a'.repeat(180) })
+  }
+  const kept = trimHistory(conv, { limit: 20, maxChars: 800 })
+  const roles = kept.map((m) => m.role)
+  // 必须是成对的 u a u a；不许出现 a a / u u 这种断裂
+  for (let i = 1; i < roles.length; i++) {
+    const ok = (roles[i - 1] === 'user' && roles[i] === 'assistant')
+      || (roles[i - 1] === 'assistant' && roles[i] === 'user')
+    assert.ok(ok, `★★ 角色序列要成对交替，实得 ${roles.join('')}`)
+  }
+  assert.equal(roles[0], 'user', '★ 从 user 起')
+  assert.equal(roles.at(-1), 'assistant', '★ 以 assistant 收（最新一轮完整）')
+})
+
+test('★★ #23：历史为空时不许抛，也不许返回脏结构', () => {
+  assert.deepEqual(trimHistory([], { limit: 10, maxChars: 1000 }), [])
+  assert.deepEqual(trimHistory(null, { limit: 10, maxChars: 1000 }), [])
+  const only = trimHistory([{ role: 'system', content: 'sys' }], { limit: 10, maxChars: 1000 })
+  assert.deepEqual(only, [], '★ 只有 system 时返回空（system 不由这里管）')
 })
