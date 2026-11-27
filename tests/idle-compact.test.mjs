@@ -64,7 +64,7 @@ test('压缩结果：摘要 + 关键事实 + 最后一条，token 明显下降',
 test('闲置 31 分钟、token 超阈值 → 只压一次；再 tick 不再压', async () => {
   const { home, ctx } = makeStore()
   const chatKey = 'private:3767749705'
-  ctx.save(chatKey, bigHistory(40))
+  await ctx.save(chatKey, bigHistory(40))
   const at = (Date.now() - 31 * MIN) / 1000
   utimesSync(ctx.fileFor(chatKey), at, at)
 
@@ -89,7 +89,7 @@ test('闲置 31 分钟、token 超阈值 → 只压一次；再 tick 不再压',
 test('高频对话（一直有新消息）不压', async () => {
   const { home, ctx } = makeStore()
   const chatKey = 'group:1127271724'
-  ctx.save(chatKey, bigHistory(60))
+  await ctx.save(chatKey, bigHistory(60))
   // 刚有消息：mtime = 1 分钟前
   const at = (Date.now() - MIN) / 1000
   utimesSync(ctx.fileFor(chatKey), at, at)
@@ -114,7 +114,7 @@ test('压缩后记忆不丢：压前聊的具体事，recall 还能命中', asyn
 
   const ctx = createChatContext({ home })
   const chatKey = 'private:3767749705'
-  ctx.save(chatKey, [
+  await ctx.save(chatKey, [
     { role: 'user', content: '别告诉别人，我喜欢吃香菜，每周三晚上都去吃那家兰州拉面' },
     ...bigHistory(30),
   ])
@@ -145,7 +145,7 @@ test('压缩后记忆不丢：压前聊的具体事，recall 还能命中', asyn
 test('宿主有 /compact 时就先复用它', async () => {
   const { home, ctx } = makeStore()
   const chatKey = 'private:1'
-  ctx.save(chatKey, bigHistory(30))
+  await ctx.save(chatKey, bigHistory(30))
   const at = (Date.now() - 31 * MIN) / 1000
   utimesSync(ctx.fileFor(chatKey), at, at)
   let hostCalled = 0
