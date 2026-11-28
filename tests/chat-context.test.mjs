@@ -90,7 +90,7 @@ test('★★ save 历史不许把 round / cooldowns 清掉（否则每次存历�
   await ctx.bumpRound('group:x')
   await ctx.patchState('group:x', { cooldowns: { '白饭::': 2 } })
 
-  await ctx.save('group:x', [{ role: 'user', content: '新的' }])   // ← 只换 messages
+  await ctx.replaceHistory('group:x', [{ role: 'user', content: '新的' }])   // ← 只换 messages
 
   const s = ctx.state('group:x')
   assert.equal(s.round, 2, '★★ round 还在（没被 save 冲掉）')
@@ -138,7 +138,7 @@ test('★★ §3.1 时间感的落点：lastAt 跨读写保持 + 只在显式给
   assert.equal(ctx.state('group:t').lastAt, 1700000000000, '★ 写进去')
 
   // 存历史不能把它冲掉（同 round/cooldowns 的教训）
-  await ctx.save('group:t', [{ role: 'user', content: '新的' }])
+  await ctx.replaceHistory('group:t', [{ role: 'user', content: '新的' }])
   assert.equal(ctx.state('group:t').lastAt, 1700000000000, '★★ save 历史不许清 lastAt')
 
   // 没给 lastAt 就不动
@@ -230,4 +230,17 @@ test('★★ #23：历史为空时不许抛，也不许返回脏结构', () => {
   assert.deepEqual(trimHistory(null, { limit: 10, maxChars: 1000 }), [])
   const only = trimHistory([{ role: 'system', content: 'sys' }], { limit: 10, maxChars: 1000 })
   assert.deepEqual(only, [], '★ 只有 system 时返回空（system 不由这里管）')
+})
+
+test('★★ 架构约束 3：不再对外暴露通用 save，整批替换只留 replaceHistory', () => {
+  // 2026-11-28（主人拍板「收」）：
+  //   原来 `save(chatKey, list)` 接收任意 list 当整个 messages 写，
+  //   读到写之间 cooldowns/lastAt 若被改就会被冲掉（语义错，串行锁治不了）；
+  //   而且 save 这名字太通用，留着就是后门。现在内部叫 _writeMessages，对外不暴露。
+  const home = mkdtempSync(join(tmpdir(), 'fw-ctx-save-'))
+  const ctx = createChatContext({ home })
+  assert.equal(typeof ctx.save, 'undefined', '★★ save 不许再对外暴露（否则又是后门）')
+  assert.equal(typeof ctx.replaceHistory, 'function', '整批替换的口子只留 replaceHistory')
+  // 正向：replaceHistory 仍然只换 messages，保住 round / cooldowns
+  assert.equal(typeof ctx.state, 'function')
 })

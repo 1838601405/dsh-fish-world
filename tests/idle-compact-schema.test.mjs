@@ -28,7 +28,7 @@ function bigHistory(n) {
 test('★★ #22：压缩后状态文件带 schema=1', async () => {
   const { ctx, stateFile } = setup()
   const chatKey = 'private:s1'
-  await ctx.save(chatKey, bigHistory(40))
+  await ctx.replaceHistory(chatKey, bigHistory(40))
   const compactor = createIdleCompactor({
     contextStore: ctx,
     stateFile,
@@ -48,7 +48,7 @@ test('★★ #22：压缩后状态文件带 schema=1', async () => {
 test('★★ #22：更高版本的状态文件拒绝读 + 不覆盖', async () => {
   const { ctx, stateFile } = setup()
   const chatKey = 'private:s2'
-  await ctx.save(chatKey, bigHistory(40))
+  await ctx.replaceHistory(chatKey, bigHistory(40))
   // 造一个「未来版本」状态文件
   const future = JSON.stringify({ schema: 99, 'private:s2': Date.now(), futureField: '别删我' })
   writeFileSync(stateFile, future, 'utf8')
@@ -70,7 +70,7 @@ test('★★ #22：更高版本的状态文件拒绝读 + 不覆盖', async () =
 test('★ #22：v1 老状态（无 schema）正常读，不被误判', async () => {
   const { ctx, stateFile } = setup()
   const chatKey = 'private:s3'
-  await ctx.save(chatKey, bigHistory(40))
+  await ctx.replaceHistory(chatKey, bigHistory(40))
   // 老状态：只有 chatKey → 时间戳，没有 schema
   writeFileSync(stateFile, JSON.stringify({ [chatKey]: Date.now() }), 'utf8')
 
