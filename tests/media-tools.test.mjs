@@ -5,7 +5,7 @@
 // （那是它的单测），而是我们有没有把参数原样透传、路径有没有先过沙箱。
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { existsSync, mkdirSync, mkdtempSync, statSync, writeFileSync } from 'node:fs'
+import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -56,7 +56,7 @@ function fakeLoader({ calls = [], onExecute = null } = {}) {
   }
 }
 
-function setup({ media = {}, loader, locate, loadCalls = [] } = {}) {
+function setup({ media = {}, loader, locate, loadCalls = [], remoteSheet, asr } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'fw-media-'))
   const sandbox = createSandbox({ home: join(home, 'home') })
   sandbox.ensureRoot()
@@ -73,6 +73,11 @@ function setup({ media = {}, loader, locate, loadCalls = [] } = {}) {
       return loader || fakeLoader({ calls })
     },
     logger: { warn() {} },
+    home,
+    ...(remoteSheet ? { remoteSheet } : {}),
+    ...(asr ? { asr } : {}),
+    // ★ 抽音轨注入：单测不该去拉真实网络（实测踩过：会报 I/O error 而不是跑被测逻辑）。
+    grabAudio: async ({ audio }) => { fs.writeFileSync(audio, 'fake-audio'); return { ok: true } },
   })
   return { home, sandbox, tankRoot: sandbox.root(), worldRoot, calls, media: mediaTools, loadCalls }
 }
@@ -316,6 +321,14 @@ test('配置归一化：media 段有默认值，额度只许往小里调', () =>
   assert.equal(cfg.media.ffmpegPath, 'ffmpeg')
   assert.equal(cfg.media.ffprobePath, '')
 
+
+  // 本地 ASR 的时长上限：登记进归一化，否则存了也不生效。
+  assert.equal(normalizeConfig({}).media.asrMaxSeconds, 300, '默认只转前 300 秒')
+  assert.equal(normalizeConfig({ media: { asrMaxSeconds: 120 } }).media.asrMaxSeconds, 120)
+  assert.equal(normalizeConfig({ media: { asrMaxSeconds: 0 } }).media.asrMaxSeconds, 0, '0 = 全片，要放行')
+  assert.equal(normalizeConfig({ media: { asrMaxSeconds: 99999 } }).media.asrMaxSeconds, 1800, '上限半小时')
+  assert.equal(normalizeConfig({ media: { asrMaxSeconds: -5 } }).media.asrMaxSeconds, 0, '负数落到 0')
+
   const absolute = normalizeConfig({ media: { outputDir: 'X:/fish-output', timeoutMs: 60000 } })
   assert.equal(absolute.media.outputDir.replace(/\\/g, '/'), 'X:/fish-output')
   assert.equal(absolute.media.timeoutMs, 60000)
@@ -331,4 +344,241 @@ test('输入上限的判据是磁盘上的真实大小，不是模型说的数�
   assert.equal(statSync(file).size, 1024 * 1024)
   const ok = await media.run({ op: 'probe', input: 'exact.mp4' })
   assert.equal(ok.ok, true, '刚好等于上限要放行')
+})
+
+test('video op=fetch：给链接直接出宫格，不碰鱼箱里的文件', async () => {
+  const seen = []
+  const { worldRoot, media } = setup({
+    remoteSheet: async (url, options) => {
+      seen.push({ url, options })
+      return {
+        data: Buffer.from('PNG-BYTES'),
+        width: 320,
+        height: 180,
+        frames: 5,
+        durationSec: 90,
+        title: '某条视频',
+        platform: 'bilibili',
+        quality: 'stream',
+        qualityText: 'B站远程取帧 640×360',
+      }
+    },
+  })
+
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1uv411q7Mv', count: 5 })
+  assert.equal(result.ok, true)
+  assert.equal(result.op, 'fetch')
+  assert.equal(result.frames, 5)
+  assert.equal(result.quality, 'stream')
+  assert.match(result.content, /B站远程取帧/)
+  assert.ok(existsSync(result.output), '宫格要真的落盘')
+  assert.equal(readFileSync(result.output).toString(), 'PNG-BYTES')
+  assert.ok(result.output.startsWith(join(worldRoot, OUTPUT_FOLDER)), '默认落「鱼的产出」')
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].options.count, 5)
+})
+
+test('video op=fetch：缺 url、多带参数都明说，不去猜', async () => {
+  const { media } = setup({ remoteSheet: async () => { throw new Error('不该被调用') } })
+  const missing = await media.run({ op: 'fetch' })
+  assert.equal(missing.ok, false)
+  assert.match(missing.error, /url/)
+
+  const extra = await media.run({ op: 'fetch', url: 'https://example.com/a.mp4', input: 'x.mp4' })
+  assert.equal(extra.ok, false)
+  assert.match(extra.error, /不认识的参数/)
+})
+
+test('video op=fetch：取帧失败如实报原因，不返回半个文件', async () => {
+  const { media } = setup({ remoteSheet: async () => { throw new Error('B 站接口拒绝了：啥都木有') } })
+  const result = await media.run({ op: 'fetch', url: 'BV1GJ411x7h7' })
+  assert.equal(result.ok, false)
+  assert.match(result.error, /啥都木有/)
+  assert.equal(result.output, undefined)
+})
+
+test('video op=fetch：bili-whale 拉过字幕就带回带时间戳的台词', async () => {
+  const remote = {
+    data: Buffer.from('PNG'), width: 320, height: 180, frames: 4, durationSec: 100,
+    title: '某条视频', platform: 'bilibili', quality: 'stream',
+    qualityText: 'B站远程取帧 640×360', bvid: 'BV1fetchsub1',
+  }
+  const { home, media } = setup({ remoteSheet: async () => remote })
+  // 造一份字幕缓存（格式与 bili-whale 落盘的一致）
+  const subsDir = join(home, 'shots', 'subs')
+  mkdirSync(subsDir, { recursive: true })
+  writeFileSync(join(subsDir, 'BV1fetchsub1-ai-zh.json'), JSON.stringify({
+    lang: 'zh',
+    body: [
+      { from: 0.5, to: 3, content: '第一句台词' },
+      { from: 40, to: 45, content: '第二句台词' },
+    ],
+  }))
+
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1fetchsub1' })
+  assert.equal(result.ok, true)
+  assert.match(result.content, /【台词】/, '有字幕就该带时间轴')
+  assert.match(result.content, /\[00:00\] 第一句台词/)
+  assert.match(result.content, /\[00:40\] 第二句台词/)
+  assert.match(result.transcript, /【台词】/)
+})
+
+test('video op=fetch：没有字幕就明说只有画面，不装读过', async () => {
+  const { media } = setup({
+    remoteSheet: async () => ({
+      data: Buffer.from('PNG'), width: 320, height: 180, frames: 3, durationSec: 60,
+      title: '没字幕的片', platform: 'bilibili', quality: 'stream',
+      qualityText: 'B站远程取帧 640×360', bvid: 'BV1nosub1234',
+    }),
+  })
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1nosub1234' })
+  assert.equal(result.ok, true)
+  assert.match(result.content, /这次没有台词/, '缺字幕要说出来')
+  assert.doesNotMatch(result.content, /【台词】/, '别给空时间轴')
+})
+
+test('video op=fetch：直链没有字幕这回事，不该乱报缺字幕', async () => {
+  const { media } = setup({
+    remoteSheet: async () => ({
+      data: Buffer.from('PNG'), width: 320, height: 180, frames: 2, durationSec: 30,
+      title: 'clip.mp4', platform: 'direct', quality: 'stream',
+      qualityText: '直链远程取帧 640×360', bvid: '',
+    }),
+  })
+  const result = await media.run({ op: 'fetch', url: 'https://example.com/clip.mp4' })
+  assert.equal(result.ok, true)
+  assert.doesNotMatch(result.content, /这次没有台词/, '非 B 站没有字幕概念')
+  assert.doesNotMatch(result.content, /【台词】/)
+})
+
+
+test('video op=fetch：没字幕就自动走本地 ASR 兜底', async () => {
+  const asrCalls = []
+  const { media } = setup({
+    remoteSheet: async () => ({
+      data: Buffer.from('PNG'), width: 320, height: 180, frames: 3, durationSec: 60,
+      title: '某条视频', platform: 'bilibili', quality: 'stream',
+      qualityText: 'B站远程取帧 640×360', bvid: 'BV1asrfall1', audioUrl: 'https://cdn.example.com/a.m4s',
+    }),
+    asr: {
+      status: async () => ({ found: true, python: 'python', version: '1.2.1 12.3.0', error: '' }),
+      transcribe: async (input, options) => {
+        asrCalls.push({ input, options })
+        return {
+          ok: true,
+          lines: [{ from: 1, to: 3, text: '这是听出来的台词' }],
+          stats: { segment_count: 1, unique_texts: 1, unique_ratio: 1 },
+          usable: true,
+          reason: '',
+        }
+      },
+    },
+  })
+
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1asrfall1' })
+  assert.equal(result.ok, true)
+  assert.equal(result.transcriptSource, 'asr', '没有字幕就该走 ASR')
+  assert.match(result.content, /这是听出来的台词/)
+  assert.match(result.content, /语音识别听出来的/, '必须标注是听来的，可能有同音字错')
+  assert.equal(asrCalls.length, 1)
+})
+
+test('video op=fetch：有字幕就不启动 ASR（省钱省时间）', async () => {
+  const asrCalls = []
+  const { home, media } = setup({
+    remoteSheet: async () => ({
+      data: Buffer.from('PNG'), width: 320, height: 180, frames: 3, durationSec: 60,
+      title: '某条视频', platform: 'bilibili', quality: 'stream',
+      qualityText: 'B站远程取帧 640×360', bvid: 'BV1sublocal1', audioUrl: 'https://cdn.example.com/a.m4s',
+    }),
+    asr: {
+      status: async () => ({ found: true, python: 'python', version: '', error: '' }),
+      transcribe: async () => { asrCalls.push(1); return { ok: true, lines: [], usable: false } },
+    },
+  })
+  const subsDir = join(home, 'shots', 'subs')
+  mkdirSync(subsDir, { recursive: true })
+  writeFileSync(join(subsDir, 'BV1sublocal1-ai-zh.json'), JSON.stringify({
+    lang: 'zh', body: [{ from: 0.5, to: 3, content: '官方字幕这句' }],
+  }))
+
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1sublocal1' })
+  assert.equal(result.transcriptSource, 'subtitle')
+  assert.match(result.content, /官方字幕这句/)
+  assert.equal(asrCalls.length, 0, '有字幕就不该再花几十秒转写')
+})
+
+test('video op=fetch：ASR 判为幻觉时不给台词，如实说明', async () => {
+  const { media } = setup({
+    remoteSheet: async () => ({
+      data: Buffer.from('PNG'), width: 320, height: 180, frames: 3, durationSec: 60,
+      title: '某条视频', platform: 'bilibili', quality: 'stream',
+      qualityText: 'B站远程取帧 640×360', bvid: 'BV1asrhallu1', audioUrl: 'https://cdn.example.com/a.m4s',
+    }),
+    asr: {
+      status: async () => ({ found: true, python: 'python', version: '', error: '' }),
+      transcribe: async () => ({ ok: true, lines: [], usable: false, reason: '疑似幻觉：整段都是模板句（字幕by某某）' }),
+    },
+  })
+
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1asrhallu1' })
+  assert.equal(result.ok, true)
+  assert.equal(result.transcriptSource, '', '幻觉不能当台词')
+  assert.match(result.content, /本地转写也没成：疑似幻觉/)
+  assert.doesNotMatch(result.content, /【台词】/)
+})
+
+test('video op=fetch：本机没有 ASR 能力时，明说缺什么', async () => {
+  const { media } = setup({
+    remoteSheet: async () => ({
+      data: Buffer.from('PNG'), width: 320, height: 180, frames: 3, durationSec: 60,
+      title: '某条视频', platform: 'bilibili', quality: 'stream',
+      qualityText: 'B站远程取帧 640×360', bvid: 'BV1noasr123', audioUrl: 'https://cdn.example.com/a.m4s',
+    }),
+    asr: {
+      status: async () => ({ found: false, python: 'python', version: '', error: '本机 python 里没有 faster-whisper（装法：python -m pip install faster-whisper av>19）' }),
+      transcribe: async () => { throw new Error('不该被调用') },
+    },
+  })
+
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1noasr123' })
+  assert.equal(result.ok, true, '取帧是成功的，缺 ASR 不算整体失败')
+  assert.match(result.content, /faster-whisper/, '要说清楚缺什么、怎么装')
+})
+
+test('video op=fetch：asr=false 时明确不转写', async () => {
+  const asrCalls = []
+  const { media } = setup({
+    remoteSheet: async () => ({
+      data: Buffer.from('PNG'), width: 320, height: 180, frames: 3, durationSec: 60,
+      title: '某条视频', platform: 'bilibili', quality: 'stream',
+      qualityText: 'B站远程取帧 640×360', bvid: 'BV1asroff11', audioUrl: 'https://cdn.example.com/a.m4s',
+    }),
+    asr: {
+      status: async () => ({ found: true, python: 'python', version: '', error: '' }),
+      transcribe: async () => { asrCalls.push(1); return { ok: true, lines: [], usable: false } },
+    },
+  })
+
+  const result = await media.run({ op: 'fetch', url: 'https://www.bilibili.com/video/BV1asroff11', asr: false })
+  assert.equal(result.ok, true, 'asr 该被白名单认，不能报「不认识的参数」')
+  assert.equal(asrCalls.length, 0)
+  assert.match(result.content, /这次没有台词/)
+})
+
+test('video op=fetch 也占单任务锁，两个远程任务不会叠着跑', async () => {
+  let release
+  const gate = new Promise((resolve) => { release = resolve })
+  const { media } = setup({
+    remoteSheet: async () => {
+      await gate
+      return { data: Buffer.from('PNG'), width: 10, height: 10, frames: 1, durationSec: 5, title: 't', platform: 'direct', quality: 'stream', qualityText: '直链远程取帧 10×10' }
+    },
+  })
+  const first = media.run({ op: 'fetch', url: 'https://example.com/a.mp4' })
+  const second = await media.run({ op: 'fetch', url: 'https://example.com/b.mp4' })
+  assert.equal(second.ok, false)
+  assert.match(second.error, /已经有一个视频任务/)
+  release()
+  assert.equal((await first).ok, true)
 })

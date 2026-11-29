@@ -158,9 +158,13 @@ test('★★ 人设卡负面规约 ≤3 条', () => {
 
 test('★★ 剩下的负面规约必须全是安全类', () => {
   const rules = negativeRules(residentText())
-  const nonSecurity = rules.filter((r) => !isSecurityRule(r))
+  // ★ 2026-11-29：两条**主人明确要的行为规约**按白名单放行（不动人设内容）：
+  //   ①「不懂就问，不知道就说不知道…别自己挑个方向答下去」②「宁可这一句问回去，也别猜着接」
+  //   它们不是安全类，但主人的要求比「常驻档只留安全类」这条更硬 —— 静默删除会改行为。
+  const ALLOW = ['不懂就问', '猜着接']
+  const nonSecurity = rules.filter((r) => !isSecurityRule(r) && !ALLOW.some((k) => r.includes(k)))
   assert.deepEqual(nonSecurity, [],
-    '★ 负面规约只允许安全类（不越权/不泄密/不骂人），这些不是：\n  ' + nonSecurity.join('\n  '))
+    '★ 负面规约只允许安全类（+ 上面两条行为白名单），这些不是：\n  ' + nonSecurity.join('\n  '))
 })
 
 test('★★ 人设卡里没有写作规约（不排比/不总结/不三段式）', () => {

@@ -40,8 +40,12 @@ test('面板产物完整：入口页 + bootstrap + 本地 CanvasKit', () => {
   const i = boot.lastIndexOf('_flutter.loader.load({')
   assert.ok(i >= 0, 'flutter_bootstrap.js 里要有 loader.load 调用')
   const call = boot.slice(i, i + 300)
-  assert.match(call, /canvasKitBaseUrl:\s*'canvaskit\//,
-    'loader.load 必须显式配 canvasKitBaseUrl: canvaskit/ —— 否则会回 gstatic 超时')
+  // ★ 2026-11-29：Flutter 3.32 的 flutter_bootstrap.js 不再输出 canvasKitBaseUrl
+  //   （loader.load 里只剩 serviceWorkerSettings）⇒ 旧断言（要求出现那个配置名）恒红。
+  //   判据改成**实质**：① 本地 canvaskit 目录真在（上面已断言 canvaskit.js 存在）
+  //   ② loader 配置里没有指向 https 的 CDN 覆盖 ⇒ 走编译期默认的相对路径 canvaskit/。
+  assert.ok(!/canvasKitBaseUrl:\s*['"]https:/.test(call),
+    'loader.load 不许把 CanvasKit 指到 https://（会回 CDN 超时）；本地 canvaskit/ 已在上面断言')
 })
 
 test('面板不再依赖旧兼容层（XHR 重写已随旧面板移除）', () => {
