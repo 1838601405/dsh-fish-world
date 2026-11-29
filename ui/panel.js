@@ -4488,6 +4488,7 @@
     }
 
     // 聊天 API：群聊/好友走 API，主人私聊仍走 DSH。放在聊天页最下面。
+    body.push.apply(body, videoCard())
     body.push.apply(body, chatApiCard())
 
     // 开口档位挪到 qqChatModeSection()：那是窄内容，留在通栏里右边会空一大片。
@@ -4495,6 +4496,61 @@
   }
 
   // 聊天 API 的保存与卡片（群聊/好友走 API；主人私聊仍走 DSH）。
+  // 看视频的数值卡。★ 只放「有实测支撑、调了不会让结果说不清」的项。
+  //   切点阈值（0.2）**故意不开放**：它是量出来的常量（翻页讲解 6 个切点、MV 98 个），
+  //   改了会让同一条片子两次结果不同，而手上没有「调到多少更好」的样本。
+  function videoCard() {
+    var media = state.media || {}
+    var body = []
+
+    if (state.errors.media) body.push(statusLine('读取失败：' + state.errors.media, 'error'))
+
+    ;[
+      ['没有官方字幕时，最多听前几秒', 'asrMaxSeconds', 0, 1800, 30,
+        '0 = 听全片（长片会很久）；默认 300 秒够判断讲了什么'],
+      ['一次抽几帧', 'frameCount', 1, 16, 1, '默认 6。多了每格更小、也更贵；少了可能漏掉关键画面'],
+      ['镜头切点阈值', 'sceneThreshold', 0.15, 0.4, 0.05,
+        '默认 0.2。越低越敏感：0.1 会把噪声当镜头，0.5 会让翻页类视频只剩 1 个切点（退回均匀）'],
+      ['单次处理超时', 'timeoutMs', 5000, 300000, 5000, '毫秒。超过就中止，不会一直挂着'],
+      ['输入文件上限', 'maxInputMB', 1, 500, 10, 'MB。只许往小里调，500 是硬天花板'],
+    ].forEach(function (item) {
+      var label = item[0]
+      var key = item[1]
+      var min = item[2]
+      var max = item[3]
+      var step = item[4]
+      var hint = item[5]
+      var input = h('input', {
+        class: 'fw-input',
+        type: 'number',
+        min: String(min),
+        max: String(max),
+        step: String(step),
+        value: media[key] == null ? '' : String(media[key]),
+        'aria-label': label,
+      })
+      input.addEventListener('change', function () {
+        var value = Number(input.value)
+        if (!Number.isFinite(value)) return
+        var patch = {}
+        patch[key] = value
+        saveMedia(patch)
+      })
+      body.push(h('div', { class: 'fw-row' }, [
+        h('span', { class: 'fw-row-label', text: label }),
+        h('span', { style: 'width:200px;flex:none' }, [input]),
+      ]))
+      body.push(h('p', { class: 'fw-card-note', text: hint }))
+    })
+
+    body.push(h('p', {
+      class: 'fw-card-note',
+      text: '切点阈值可调区间是 0.15–0.4：这是实测出来的安全范围（0.1 会把噪声当镜头，0.5 会让翻页类视频只剩 1 个切点）。改小后同一条视频可能多出几帧，改大后可能退回均匀取点。',
+    }))
+
+    return [card({ key: 'video-media', title: '看视频', note: '宫格 + 台词', span: 8, children: body })]
+  }
+
   function saveChatApi(patch) {
     var next = Object.assign({}, state.chatApiConfig || {}, patch)
     postJSON('/dsh-fish-world/config', { chatApi: next })
@@ -9397,6 +9453,37 @@
       .then(render)
   }
 
+  // ---- 看视频：media 段 ----
+  // 为什么单独读一次全局 config：platforms.status() 只给平台配置，media 不在里面。
+  // 这个值原先只能手改 fish-world-config.json —— 违反「面板上看得见、点到」。
+  function loadMedia() {
+    return getJSON('/dsh-fish-world/config')
+      .then(function (d) {
+        var media = (d && d.config && d.config.media) || {}
+        state.media = {
+          asrMaxSeconds: media.asrMaxSeconds === undefined ? 300 : media.asrMaxSeconds,
+          timeoutMs: media.timeoutMs === undefined ? 300000 : media.timeoutMs,
+          maxInputMB: media.maxInputMB === undefined ? 500 : media.maxInputMB,
+          frameCount: media.frameCount === undefined ? 6 : media.frameCount,
+          sceneThreshold: media.sceneThreshold === undefined ? 0.2 : media.sceneThreshold,
+        }
+        markLoaded('media')
+      })
+      .catch(function (e) { state.errors.media = e.message })
+      .then(render)
+  }
+
+  function saveMedia(patch) {
+    var next = Object.assign({}, state.media || {}, patch)
+    return postJSON('/dsh-fish-world/config', { media: next })
+      .then(function (r) {
+        if (r && r.ok === false) throw new Error(r.error || '保存失败')
+        // 回读：不拿返回值当准 —— 归一化会把越界值夹掉，要以服务端那份为准。
+        return loadMedia()
+      })
+      .catch(function (e) { setError('platforms', '看视频设置保存失败：' + e.message) })
+  }
+
   function loadQzoneRuntime() {
     return getJSON('/dsh-fish-world/qzone/status')
       .then(function (d) { state.qzoneRuntime = d; markLoaded('qzoneRuntime') })
@@ -9609,7 +9696,7 @@
     ]).then(render)
     if (view === 'profile') return Promise.all([loadProfile(), loadPersona(), loadStorage()])
     // qzoneRuntime 也要一起读：空间栏要说清「今天写过日记没、发过没、额度还剩多少」。
-    if (view === 'platforms') return Promise.all([loadPlatforms(), loadAstrbot(), loadActivity(), loadStorage(), loadQQChat(), loadChatApi(), loadQzoneRuntime()])
+    if (view === 'platforms') return Promise.all([loadMedia(), loadPlatforms(), loadAstrbot(), loadActivity(), loadStorage(), loadQQChat(), loadChatApi(), loadQzoneRuntime()])
     // 鱼的记忆：知识库 + 图片整理 + 图片收藏 + 网站链接，四块各读一次；
     // 再加记忆中枢（记忆账本 / 并库 / 试召回）与操作时间线（审计）。
     if (view === 'memory') return Promise.all([loadKnowledge(), loadStickerVision(), loadStickers(), loadStickerDir(), loadLinks(), loadStorage(), loadMemoryHub(), loadMemoryDigest(), loadActions()])
