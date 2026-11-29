@@ -46,6 +46,11 @@ test('面板产物完整：入口页 + bootstrap + 本地 CanvasKit', () => {
   //   ② loader 配置里没有指向 https 的 CDN 覆盖 ⇒ 走编译期默认的相对路径 canvaskit/。
   assert.ok(!/canvasKitBaseUrl:\s*['"]https:/.test(call),
     'loader.load 不许把 CanvasKit 指到 https://（会回 CDN 超时）；本地 canvaskit/ 已在上面断言')
+  // ★ 2026-11-30 补（按验收建议）：加一条**物理**保证 —— 不只看 canvaskit.js，
+  //   引擎真正要加载的 wasm 也必须在本地，否则「目录在」也可能只对一半。
+  //   ✗ 不做「bootstrap 里不许出现 gstatic」：那份文件里**一定**有 CDN 基址常量
+  //   （loader 的 fallback 分支），按字样判会得到永远红 —— 那是假判据。
+  assert.ok(existsSync(join(ckDir, 'canvaskit.wasm')), 'canvaskit.wasm 也要在本地（引擎真正加载的那份）')
 })
 
 test('面板不再依赖旧兼容层（XHR 重写已随旧面板移除）', () => {
