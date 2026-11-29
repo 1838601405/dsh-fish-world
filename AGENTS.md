@@ -356,3 +356,8 @@ clientWidth`）、卡片跨度是否填满一行（不留视觉真空）、开�
 - 「表情回应（贴一下）」还没做：需要 `set_msg_emoji_like`，按本文件 §2.1 的标准，没端到端跑过不许声称支持。
 - 图库目录里有 104 个多余文件（45.4MB，其中 100 个与在用文件字节完全相同，是重命名留下的旧副本），没删——删主人图库要他点头。
 - 知识库向量档的模型缓存（`$DSH_HOME/fish-world-models`，23MB）与运行库（插件 `node_modules/@huggingface/transformers`）都不进仓库；换机器要重下。
+
+## 产物入库规矩（2026-11-29 定 · 选 A）
+- ★ ui/fishworld 是**入库**的发布产物：每次 release 后单独提交一次 `chore(release): web build <sha>`；平时仓库必须干净。
+- ✗ 不许「跟踪着但从不提交」—— 30 个脏文件会淹掉真改动（本轮 576 行就差点被淹）。
+- 发布闸门：`node E:/WhaleGirl/tools/release-both.mjs`（含 F 检查：本仓 git status 必须空）。
