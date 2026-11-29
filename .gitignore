@@ -39,3 +39,6 @@ fish-world-models/
 var/
 backups/
 release-manifest.json
+
+# 删除前的落脚处（只进不出，见 _removed/README.md）
+_removed/
