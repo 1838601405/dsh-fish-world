@@ -50,6 +50,13 @@ for (const file of [
   'lib/video.mjs',
   'lib/video-frames.mjs',
   'lib/media-tools.mjs',
+  'lib/media-url.mjs',
+  'lib/subtitles.mjs',
+  'lib/keyshot.mjs',
+  'lib/group-frames.mjs',
+  'lib/group-video.mjs',
+  'lib/asr-local.mjs',
+  'lib/asr-transcribe.py',
   'lib/protocol-supervisor.mjs',
   'lib/qqagent.mjs',
   'lib/storage.mjs',
@@ -83,6 +90,9 @@ for (const file of [
   'client.js',
   'THIRD-PARTY-NOTICES.md',
   'scripts/check-ui.mjs',
+  // 看视频这条线的端到端自检：单独跑（`node scripts/check-video.mjs`），
+  // 不进默认全量 —— 它 --live 时要联网，塞进来会让没网的机器假红。
+  'scripts/check-video.mjs',
   'scripts/preview-ui.mjs',
   'scripts/doctor.mjs',
   'scripts/repair-desktop-auth.mjs',

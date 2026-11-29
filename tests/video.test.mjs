@@ -34,7 +34,18 @@ test('真抽帧：拼成一张带时间标注的胶片条', async (t) => {
     t.skip('本机没有 ffmpeg，跳过真实抽帧')
     return
   }
-  const sheet = await videoFilmstrip(file, { title: '测试片', count: 4, maxEdge: 240 })
+  let sheet
+  try {
+    sheet = await videoFilmstrip(file, { title: '测试片', count: 4, maxEdge: 240 })
+  } catch (error) {
+    // ★ 缺 @ztr66/dsh-omni 是**环境没备齐**，不是产品坏了。
+    //   以前它让这两条一直红，红色一多就没人看总数了 —— 该 skip 的要 skip。
+    if (/dsh-omni/.test(String(error?.message || error))) {
+      t.skip('本机没装 @ztr66/dsh-omni，跳过真实抽帧（装法：dsh plugin add @ztr66/dsh-omni）')
+      return
+    }
+    throw error
+  }
   assert.ok(sheet.data.length > 1000, '产出的 PNG 不该是空壳')
   assert.equal(sheet.frames, 4)
   assert.ok(Math.abs(sheet.durationSec - 2) < 0.2)
