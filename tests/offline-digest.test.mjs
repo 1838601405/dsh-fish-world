@@ -166,7 +166,13 @@ test('★ 总上限 200：超出的会话不拉，记「另有 N 个会话没看
   const pulled = []
   const d = createOfflineDigest({
     stateFile: file,
-    recent: async (chatKey) => { pulled.push(chatKey); return { ok: true, messages: rows } },
+    recent: async (chatKey) => {
+      pulled.push(chatKey)
+      // ★ 2026-11-30：每个会话的 message_id 必须**唯一** —— 去重上线后，8 个会话共用
+      //   同一批 g0..g29 会被判成「同一批消息读第二次」全过滤掉，够不到 200 上限。
+      const k = String(chatKey).replace(/\D/g, '')
+      return { ok: true, messages: rows.map((m) => ({ ...m, id: m.id + '-' + k })) }
+    },
     whitelist: () => chats, now: () => now0, keyOf
   })
   const r = await d.ensure({ selfId: '', isDirect: isDirectPrivate, isEligible: isEligibleAll })
