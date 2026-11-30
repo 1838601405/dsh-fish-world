@@ -2557,6 +2557,22 @@
     // 数据来自 QQ 留存（lib/activity.mjs 的 withOwnerStats），不另建台账。
     var ownerStats = (state.activity && state.activity.owner) || null
     var lifeBody = []
+    // ★ 2026-11-30 第三块：**离线补投入口**。
+    //   桥在离线摘要时写过一条 kind=offline-digest 的活动；这里把它拎成一行提示，
+    //   主人一眼能看到「离线期间有 X 条未回」，不用翻活动流水。
+    var offlineItems = (state.activity && state.activity.items) || []
+    var lastOffline = null
+    for (var oi = 0; oi < offlineItems.length; oi++) {
+      if (offlineItems[oi] && offlineItems[oi].kind === 'offline-digest') { lastOffline = offlineItems[oi]; break }
+    }
+    if (lastOffline) {
+      var om = /(\d+)\s*次/.exec(String(lastOffline.text || ''))
+      var oat = lastOffline.at ? new Date(lastOffline.at).toLocaleString() : ''
+      lifeBody.push(statusLine(
+        '离线期间有 ' + (om ? om[1] : '若干') + ' 条未回' + (oat ? '（' + oat + ' 上线时补看）' : ''),
+        'warn'
+      ))
+    }
     if (state.errors.activity) {
       lifeBody.push(statusLine('读取失败：' + state.errors.activity, 'error'))
     } else if (!ownerStats) {
