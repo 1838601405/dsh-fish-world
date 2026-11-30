@@ -88,7 +88,7 @@
     }
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
+    "test": "node scripts/run-tests.mjs",
     "check": "node scripts/check.mjs && node scripts/check-ui.mjs && node scripts/check-access.mjs",
     "preview:ui": "node scripts/preview-ui.mjs",
     "repair:auth": "node scripts/repair-desktop-auth.mjs",
