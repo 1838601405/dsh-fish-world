@@ -3966,6 +3966,15 @@
       { key: 'stickerSubType', label: '表情按哪种形式发', kind: 'num', min: 0, max: 1, hint: '1 = 小表情（可长按收藏），0 = 普通大图' },
       { key: 'autoPokeBack', label: '被戳一下自动戳回去', kind: 'bool', danger: true, hint: '默认关：这是会被真人看见的动作' },
       { key: 'pokeTalk', label: '被戳时说一句话', kind: 'bool', danger: true, hint: '默认关：把「有人戳你」投进会话，让她自己回一句，而不是只回戳' },
+      // ★ 2026-12-01 文言中转（工单）：默认关。关着时整条链路一次都不进，输出与改动前逐字一致。
+      //   开了以后：群聊/好友私聊先出文言稿再翻成品；任一步失败/超时/被拦就回退单段。
+      //   ★ 主人私聊永远不走这条（主人在 DSH 会话里生成）。
+      {
+        key: 'wenyanRelay',
+        label: '文言中转（两段生成）',
+        kind: 'bool',
+        hint: '开着时：群聊和好友私聊先写文言稿、再翻成她自己的话；信息缺失或残留文言就回退单段。默认关，关着与以前逐字一致。主人私聊不走这条。',
+      },
     ],
     // 微信：面板只是只读展示 + 闸门。收发、扫码、绑定、人格与行为都在
     // dsh-wechat-plugin 那边（设置 → 微信）。
@@ -4924,6 +4933,8 @@
           batchEnabled: true, batchQuietSec: true, batchUnfinishedExtraSec: true, batchMaxWaitSec: true,
           liveContextCount: true, stickerSubType: true,
           autoPokeBack: true, pokeTalk: true,
+          // ★ 2026-12-01 文言中转：属于「怎么聊」，放聊天栏。
+          wenyanRelay: true,
         }
         var QZONE_FIELD_KEYS = { qzoneEnabled: true, qzoneDailyDiary: true }
         var tabFields = platform.id === 'qq'
