@@ -15,9 +15,21 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { normalizePlatform, PLATFORMS } from '../lib/platforms.mjs'
+import { PLATFORM_QQ_FIELDS } from '../lib/fish-snapshot.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const FLUTTER_QQ = join(HERE, '..', '..', 'WhaleGirl', 'flutter', 'lib', 'features', 'qq', 'fish_qq.dart')
+
+test('★ 字段真源：PLATFORM_QQ_FIELDS 有 wenyanRelay（Flutter 面板靠它渲染 label/hint）', () => {
+  // 这条是 2026-12-01 补的：只加 PLATFORMS.qq.defaults 只让后端存得下，
+  // 面板照样没这一行 —— fish-snapshot 的这份数组才是 Flutter 的字段真源（实测踩到）。
+  const f = PLATFORM_QQ_FIELDS.find((x) => x.key === 'wenyanRelay')
+  assert.ok(f, 'PLATFORM_QQ_FIELDS 里没有 wenyanRelay ⇒ 面板不会出现这个开关')
+  assert.equal(f.kind, 'bool', '必须是开关')
+  assert.ok(f.label && f.label.length > 2, '必须有中文标签')
+  assert.ok(f.hint && f.hint.length > 10, '必须有说明（用户要知道这是什么）')
+  assert.notEqual(f.danger, true, '它不是外发动作，不该标危险')
+})
 
 test('后端：PLATFORMS.qq.defaults 有 wenyanRelay（fields 靠它生成）', () => {
   assert.ok(Object.prototype.hasOwnProperty.call(PLATFORMS.qq.defaults, 'wenyanRelay'), 'defaults 里没有 ⇒ fields 里不会有 ⇒ 面板没开关')
