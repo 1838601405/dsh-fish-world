@@ -100170,14 +100170,12 @@ A.aAe.prototype={
 $0(){return this.a.at=this.b},
 $S:0}
 A.aA1.prototype={
-$2(a,b){var s,r,q,p,o,n=this,m=b.b,l=B.d.cv(B.f.hY(m/130),3,12),k=(m-12*(l-1))/l,j=A.a([],t.p),i=n.a,h=n.b
-h=J.aW(i.y?h:A.ed(h,0,A.f1(n.c,"count",t.S),A.a2(h).c))
-s=n.d
-r=n.e
-q=k>200
-for(;h.t();){p=h.gM(h)
-o=q?200:k
-j.push(new A.bc(o,null,i.aiv(s,p,r),null))}return A.fk(j,B.b2,12,12)},
+$2(a,b){var s,r,q=this,p=b.b,o=B.d.cv(B.f.hY(p/108),3,14),n=(p-12*(o-1))/o,m=A.a([],t.p),l=q.a,k=q.b
+k=J.aW(l.y?k:A.ed(k,0,A.f1(q.c,"count",t.S),A.a2(k).c))
+s=q.d
+r=q.e
+for(;k.t();)m.push(new A.bc(n,null,l.aiv(s,k.gM(k),r),null))
+return A.fk(m,B.b2,12,12)},
 $S:66}
 A.aAB.prototype={
 $0(){var s=this.a
