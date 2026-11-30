@@ -168,6 +168,8 @@
     stickerWishes: null,
     growth: null,
     platforms: null,
+    // ★ 2026-12-01 文言中转：/world/wenyan 的只读状态（开关值 + 最近回退原因）
+    wenyan: null,
     astrbot: null,
     qqagent: null,
     astrbotBusy: false,
@@ -4996,9 +4998,22 @@
 
         function renderField(field) {
           if (field.kind === 'bool') {
+            // ★ 2026-12-01 文言中转（工单七）：这一行除了开关，还要显示「最近一次回退原因」——
+            //   否则开着却一直悄悄回退，主人只会觉得「开了没用」。
+            var hint = field.hint || ''
+            if (field.key === 'wenyanRelay' && state.wenyan) {
+              var w = state.wenyan
+              if (w.lastFallback && w.lastFallback.text) {
+                hint += '　最近回退：' + String(w.lastFallback.text).replace('[文言] ', '')
+              } else if (w.lastSuccess && w.lastSuccess.text) {
+                hint += '　最近：两段成功'
+              } else {
+                hint += '　还没有文言记录'
+              }
+            }
             return switchRow({
               label: field.label + (field.danger ? '（外发）' : ''),
-              hint: field.hint || '',
+              hint: hint,
               checked: cfg[field.key] === true,
               onChange: function (next) {
                 savePlatform(platform.id, { [field.key]: next })
@@ -9386,6 +9401,13 @@
       .then(render)
   }
 
+  // ★ 2026-12-01 文言中转（工单七）：最近回退原因 —— 面板上要能看见「为什么退回单段」。
+  function loadWenyan() {
+    return getJSON('/dsh-fish-world/world/wenyan')
+      .then(function (d) { state.wenyan = d })
+      .catch(function (e) { state.errors.wenyan = e.message })
+  }
+
   function loadActivity() {
     return getJSON('/dsh-fish-world/world/activity')
       .then(function (d) { state.activity = d; markLoaded('activity') })
@@ -9707,7 +9729,7 @@
     ]).then(render)
     if (view === 'profile') return Promise.all([loadProfile(), loadPersona(), loadStorage()])
     // qzoneRuntime 也要一起读：空间栏要说清「今天写过日记没、发过没、额度还剩多少」。
-    if (view === 'platforms') return Promise.all([loadMedia(), loadPlatforms(), loadAstrbot(), loadActivity(), loadStorage(), loadQQChat(), loadChatApi(), loadQzoneRuntime()])
+    if (view === 'platforms') return Promise.all([loadMedia(), loadPlatforms(), loadWenyan(), loadAstrbot(), loadActivity(), loadStorage(), loadQQChat(), loadChatApi(), loadQzoneRuntime()])
     // 鱼的记忆：知识库 + 图片整理 + 图片收藏 + 网站链接，四块各读一次；
     // 再加记忆中枢（记忆账本 / 并库 / 试召回）与操作时间线（审计）。
     if (view === 'memory') return Promise.all([loadKnowledge(), loadStickerVision(), loadStickers(), loadStickerDir(), loadLinks(), loadStorage(), loadMemoryHub(), loadMemoryDigest(), loadActions()])
