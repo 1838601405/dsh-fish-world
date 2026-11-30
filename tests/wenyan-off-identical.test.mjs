@@ -51,11 +51,18 @@ test('判据①-3：relay 只换 reply 来源，不碰 messages / 发送 / 落�
 })
 
 test('判据①-4：开关关时不产生任何文言 activity（不刷日志）', () => {
-  // shouldRelayThis 为 false 时，tryWenyanRelay 根本不被调用 ⇒ 里面所有 记(...) 都不会执行
-  const start = SRC.indexOf('if (shouldRelayThis(')
-  const next = SRC.indexOf('}', start)
-  const cond = SRC.slice(start, next + 1)
-  assert.ok(/^if \(shouldRelayThis\(/.test(cond.trim()), '开关判断不是直接 if（可能被绕过）')
+  // shouldRelayThis 为 false 时，tryWenyanRelay 根本不被调用 ⇒ 里面所有 记(...) 都不会执行。
+  // ★ 2026-12-01 放宽：原来断言「if (shouldRelayThis(」必须在行首，
+  //   后来加了前置条件 `!imageUrls.length &&`（有图不走两段）就假红了。
+  //   现在只要求「shouldRelayThis 出现在 if 的条件里」，允许前面有条件。
+  const start = SRC.indexOf('if (!imageUrls.length && shouldRelayThis(') >= 0
+    ? SRC.indexOf('if (!imageUrls.length && shouldRelayThis(')
+    : SRC.indexOf('if (shouldRelayThis(')
+  assert.ok(start > 0, '找不到开关判断（可能被改成了别的形式）')
+  // 取到这一行的结尾
+  const lineEnd = SRC.indexOf('\n', start)
+  const cond = SRC.slice(start, lineEnd)
+  assert.ok(/if \(.+shouldRelayThis\(\{ kind, chatKey \}\)\) \{/.test(cond), `开关判断形状变了：${cond.trim()}`)
   // tryWenyanRelay 的所有 activity 写入都在函数体内，条件为 false 就不执行
   const fn = SRC.slice(SRC.indexOf('async function tryWenyanRelay'), SRC.indexOf('async function deliverViaChatApi'))
   assert.ok(/activity\?\.append/.test(fn), '前提：文言记录确实写在 tryWenyanRelay 里')
