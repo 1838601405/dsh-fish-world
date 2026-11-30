@@ -75,4 +75,10 @@ test('去重表容量有上限（不无限长）', () => {
     'SEEN_IDS_MAX 要是合理整数')
 })
 
+test('判据3：面板有「离线期间有 X 条未回」入口（源码级，删掉必红）', () => {
+  const panel = readFileSync(new URL('../ui/panel.js', import.meta.url), 'utf8')
+  assert.match(panel, /kind === 'offline-digest'/, '面板要从 offline-digest 活动取数')
+  assert.match(panel, /离线期间有 /, '面板要渲染「离线期间有 X 条未回」')
+})
+
 function print(s) { console.log(s) }
