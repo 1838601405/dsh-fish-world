@@ -75,10 +75,10 @@ test('去重表容量有上限（不无限长）', () => {
     'SEEN_IDS_MAX 要是合理整数')
 })
 
-test('判据3：面板有「离线期间有 X 条未回」入口（源码级，删掉必红）', () => {
-  const panel = readFileSync(new URL('../ui/panel.js', import.meta.url), 'utf8')
-  assert.match(panel, /kind === 'offline-digest'/, '面板要从 offline-digest 活动取数')
-  assert.match(panel, /离线期间有 /, '面板要渲染「离线期间有 X 条未回」')
+test('判据3：离线条数进快照（L1 搬到 Flutter 侧，不再写旧 HTML 面板）', () => {
+  const snap = readFileSync(new URL('../lib/fish-snapshot.mjs', import.meta.url), 'utf8')
+  assert.match(snap, /offline = \{ missed: 0, at: '' \}/, '快照要有 offline 默认值')
+  assert.match(snap, /lastMissed/, '快照要读 digest 状态里的 lastMissed')
 })
 
 function print(s) { console.log(s) }
