@@ -13,6 +13,8 @@ import { normalizeConfig, createEmbedder } from '../lib/kb-vector.mjs'
 import { buildBm25, bm25Scores, rankIds, rrfFuse, cosine, coverage } from '../lib/hybrid-retrieval.mjs'
 
 // ★ 18 条自然语言查询 + gold（gold = 想问的那个条目的 id；开发标注，待复核）
+// ★★ gold 冻结（2026-12-01 复核定）：以下 query→gold 固定，只能**追加**新行，
+//    不许改旧 gold 或旧 query 措辞，否则数字会漂、前后不可比。要换集另开新文件。
 const CASES = [
   ['别人一直戳我会怎样', 'rule-poke-back'],
   ['同人图里橙色那条鱼代表谁', 'claude-yellow-fish'],
