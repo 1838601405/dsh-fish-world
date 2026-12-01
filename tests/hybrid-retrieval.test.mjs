@@ -141,3 +141,34 @@ test('判据1-补：确实存在「纯向量抓不到、BM25 能抓到」的查�
   }
   assert.ok(rescued >= 1, `至少要有一条是「纯向量失手、混合救回」的，实际 ${rescued} 条`)
 })
+
+// ── 级联融合（BM25 优先 + 向量补召回）────────────────────────
+import { coverage, searchCascade } from '../lib/hybrid-retrieval.mjs'
+
+test('coverage：字面越重合越高，毫无重合=0', () => {
+  assert.ok(coverage('BV1xx411c7mD', 'BV1xx411c7mD 讲三体') > 0.8)
+  assert.equal(coverage('演英国战时领袖', '做饭教程'), 0)
+})
+
+test('searchCascade：字面覆盖高→走 BM25；覆盖低→走向量（门控对）', () => {
+  const items = [
+    { id: 'code', text: 'BV1xx411c7mD 讲三体' },
+    { id: 'celeb', text: '至暗时刻讲丘吉尔的传记电影' },
+    { id: 'cook', text: '做饭教程' },
+  ]
+  // 专名查询：字面覆盖高 → route=bm25
+  const a = searchCascade({ items, query: 'BV1xx411c7mD', vectorScores: new Map([['code', 0.1], ['celeb', 0.9]]) })
+  assert.equal(a.route, 'bm25', '专名查询该走 BM25（不信向量把 celeb 顶上来）')
+  assert.equal(a.hits[0].id, 'code')
+  // 语义查询：字面覆盖低 → route=vector
+  const b = searchCascade({ items, query: '演英国战时领袖的电影', vectorScores: new Map([['celeb', 0.9], ['cook', 0.1]]) })
+  assert.equal(b.route, 'vector', '语义查询该走向量')
+  assert.equal(b.hits[0].id, 'celeb')
+})
+
+test('searchCascade：主信号之外的另一路补在后面（补召回，不漏）', () => {
+  const items = [{ id: 'x', text: '做饭教程' }, { id: 'y', text: '烘焙入门' }]
+  const r = searchCascade({ items, query: '做饭', vectorScores: new Map([['y', 0.9]]), limit: 5 })
+  const ids = r.hits.map((h) => h.id)
+  assert.ok(ids.includes('x') && ids.includes('y'), '两路候选都该进结果（补召回）')
+})
