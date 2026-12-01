@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/fish/fish_profile.dart';
+import 'package:whale_girl/features/fish_profile.dart';
 
 // 主人绑定卡三态截图：只渲染卡片构造，不跑整页（整页首帧拉真实 IO 会挂死）。
 // 一个 testWidgets 只截一态，避免 toImage 在同一个测试里反复 await。

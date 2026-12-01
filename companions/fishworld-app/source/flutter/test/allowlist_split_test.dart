@@ -1,16 +1,17 @@
 import 'dart:io';
+import 'test_support.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 // 允许名单：好友与群聊分开（三处）。
 //   1. 添加区拆两组：群号→group:<id>，QQ 号→private:<id>，校验分开
-//   2. 列表显示类型徽标，群/好友各一组各自计数
+//   2. 列表群行走真群头像（好友行文字徽标），群/好友各一组各自计数
 //   3. 「从 QQ 选择」弹层分两段，各自全选/反选，好友读不到单独提示
 //
 // 源码级判据：整页首帧拉真实 IO，widget 测试会挂死（既有约定）。
 // 另有函数级判据：直接调 dialog 的选中逻辑，验两段互不牵连。
 void main() {
-  final src = File('lib/fish/fish_qq.dart').readAsStringSync();
+  final src = readQqModule(); // 第 6 段 #20 拆分后要读整个模块（见 test_support.dart）
 
   group('① 添加区拆两组', () {
     test('群和好友各一套输入框 + 各自添加方法', () {
@@ -58,24 +59,39 @@ void main() {
 
   group('② 列表显示类型 + 分组计数', () {
     test('类型真源是 chatKey 前缀，不另存字段', () {
-      expect(src.contains('static bool _isGroupKey(Map<String, Object?> m)'), isTrue);
+      // ★ 2026-11-27 第 6 段 #20①：原是 State 里的 static `_isGroupKey`（part 里的
+      //   mixin 方法看不到实例 static），提成文件级 `isQqGroupKey`。判据跟着改，
+      //   断言的仍是不变量：类型靠 chatKey 前缀判，不另存 type 字段。
+      expect(src.contains('isQqGroupKey(Map<String, Object?> m)'), isTrue);
       expect(src.contains("startsWith('group:')"), isTrue);
     });
 
-    test('每条有类型徽标，文案是「群」/「好友」', () {
-      expect(src.contains("child: Text(isGroup ? '群' : '好友',"), isTrue);
+    test('群行走真群头像（_QqAvatar），好友行保留「好友」文字徽标', () {
+      // 主人 2026-11-24：QQ 群有群头像 → 占位徽标换真头像（q1.qlogo.cn，与登录号同通道）。
+      expect(src.contains('child: _QqAvatar('), isTrue);
+      expect(src.contains("userId: key.substring(key.indexOf(':') + 1)"), isTrue);
+      expect(src.contains("initial: '群'"), isTrue);
+      expect(
+          // ★ 2026-11-27 视觉收口：字号从字面量 10 改成 WhaleTokens.fsCaption
+          //   （同一档值，断言的不变量没变：好友行用最小档字号 + tone 色）。
+          src.contains("child: Text('好友', style: TextStyle(fontSize: WhaleTokens.fsCaption, color: tone))"),
+          isTrue);
     });
 
     test('条目显示「群 · 名」/「好友 · 名」，小字给号码', () {
-      expect(src.contains("? (_isGroupKey(m) ? '群 ' : '好友 ') +"), isTrue);
-      expect(src.contains(": (_isGroupKey(m) ? '群 · ' : '好友 · ') + name,"), isTrue);
-      expect(src.contains("Text((_isGroupKey(m) ? '群号 ' : 'QQ ') +"), isTrue);
+      expect(src.contains("? (isQqGroupKey(m) ? '群 ' : '好友 ') +"), isTrue);
+      expect(src.contains(": (isQqGroupKey(m) ? '群 · ' : '好友 · ') + name,"), isTrue);
+      expect(src.contains("Text((isQqGroupKey(m) ? '群号 ' : 'QQ ') +"), isTrue);
     });
 
-    test('列表分两段，各自计数；顶部合计「N 个群 / M 个好友」', () {
-      expect(src.contains("_groupHeader('群聊', groups.length)"), isTrue);
-      expect(src.contains("_groupHeader('好友', friends.length)"), isTrue);
-      expect(src.contains("g.toString() + ' 个群 / ' + f.toString() + ' 个好友'"), isTrue);
+    test('列表分两段，各自计数；组头右侧「N 个群 / M 个好友」', () {
+      // ★ 2026-11-29 平台页重排：名单从「接入」拆到独立二级，且多了搜索框，
+      //   所以列表按**筛后**结果计数（gHit/fHit）；合计从卡片内一行文字挪到
+      //   FishSection 的 note（组标题右侧）——断言的不变量没变：两段各自计数 + 顶部有合计。
+      expect(src.contains("_groupHeader('群聊', gHit.length)"), isTrue);
+      expect(src.contains("_groupHeader('好友', fHit.length)"), isTrue);
+      expect(src.contains("groups.length.toString() + ' 个群 / ' + friends.length.toString() + ' 个好友'"),
+          isTrue);
     });
   });
 

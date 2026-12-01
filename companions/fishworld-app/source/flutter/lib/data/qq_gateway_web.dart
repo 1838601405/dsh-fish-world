@@ -6,6 +6,19 @@ QqGateway createQqGateway() => _BridgeQqGateway();
 class _BridgeQqGateway implements QqGateway {
   @override
   bool get isDesktop => false;
+
+  /// ★ 2026-12-01 L22：Web 端从桥状态接口取（同源）。取不到就空 ⇒ 面板显示「未就绪」。
+  @override
+  Future<String> asrModelDir() async {
+    try {
+      final r = await bridge.bridgeQqState();
+      final cfg = (r?['config'] as Map?) ?? const {};
+      return (cfg['语音模型目录'] ?? '').toString();
+    } catch (_) {
+      return '';
+    }
+  }
+
   @override
   Future<Map<String, dynamic>?> loginState() async => await bridge.bridgeQqState() ?? await bridge.bridgeQqStatus();
   @override

@@ -6,22 +6,22 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/avatar_tap.dart';
-import 'package:whale_girl/chat_panel.dart';
+import 'package:whale_girl/ui/avatar_tap.dart';
+import 'package:whale_girl/ui/chat_panel.dart';
 import 'package:whale_girl/data/fish_data.dart';
-import 'package:whale_girl/feedback.dart';
-import 'package:whale_girl/fish/fish_collections.dart';
-import 'package:whale_girl/fish/fish_common.dart';
-import 'package:whale_girl/fish/fish_diary.dart';
-import 'package:whale_girl/fish/fish_growth.dart';
-import 'package:whale_girl/fish/fish_memory.dart';
-import 'package:whale_girl/fish/fish_overview.dart';
-import 'package:whale_girl/fish/fish_profile.dart';
-import 'package:whale_girl/fish/fish_qq.dart';
-import 'package:whale_girl/fish/fish_status.dart';
-import 'package:whale_girl/fish/fish_wishes.dart';
+import 'package:whale_girl/core/feedback.dart';
+import 'package:whale_girl/features/fish_collections.dart';
+import 'package:whale_girl/features/fish_common.dart';
+import 'package:whale_girl/features/fish_diary.dart';
+import 'package:whale_girl/features/fish_growth.dart';
+import 'package:whale_girl/features/fish_memory.dart';
+import 'package:whale_girl/features/fish_overview.dart';
+import 'package:whale_girl/features/fish_profile.dart';
+import 'package:whale_girl/features/qq/fish_qq.dart';
+import 'package:whale_girl/features/fish_status.dart';
+import 'package:whale_girl/features/fish_wishes.dart';
 import 'package:whale_girl/main.dart';
-import 'package:whale_girl/pages.dart';
+import 'package:whale_girl/ui/pages.dart';
 
 void _desktop(WidgetTester tester) {
   tester.view.physicalSize = const Size(1400, 900);
@@ -204,13 +204,16 @@ void main() {
     await tester.pump();
     await _open(tester, '鱼与世界');
     expect(find.byType(FishPlatformsPage), findsOneWidget);
-    // 只有「鱼与 QQ」：QQ 状态 / 能力开关 / 允许名单 / 本地留存 / 规则
-    expect(find.text('鱼与 QQ'), findsOneWidget);
+    // ★ 2026-11-29 平台页重排：原来那张「鱼与 QQ」大卡拆成「KPI 行 + 连接 + 配置」，
+    //   所以这里改断言首屏 KPI 的标签（不变量：QQ 页首屏有现场的四个读数）。
+    expect(find.text('协议端'), findsWidgets);
+    expect(find.text('今日收发'), findsWidgets);
     expect(find.text('B站'), findsWidgets);
     // B站是另一个 tab，切过去再断言，不假设两个 tab 同时渲染。
     await tester.tap(find.text('B站').last);
     await tester.pump();
-    expect(find.text('鱼与 B站'), findsOneWidget);
+    // B站 现在有三个二级（账号 / 状态 / 能力开关），首屏是账号：KPI 里有「账号 mid」
+    expect(find.text('账号 mid'), findsWidgets);
     expect(find.text('能力开关'), findsWidgets);
     // 其他平台不得作为独立文案出现（用精确匹配）
     expect(find.text('微信'), findsNothing);

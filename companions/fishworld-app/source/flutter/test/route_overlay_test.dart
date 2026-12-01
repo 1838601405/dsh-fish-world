@@ -1,7 +1,7 @@
 // 回归：拖拽 feedback 挂在页面级 Overlay，切页必须一起销毁。
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/app_shell.dart';
+import 'package:whale_girl/core/app_shell.dart';
 
 void main() {
   testWidgets('拖起后切页，拖拽幽灵随旧 Overlay 消失', (tester) async {

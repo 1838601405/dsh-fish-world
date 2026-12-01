@@ -20,9 +20,12 @@
 进版本库会让每次小改动都塞一个 58MB 的 blob，仓库很快没法用。
 
 所以：
-- **源码**在 app 仓（`E:\WhaleGirl`，含 `flutter/`）
-- **产物**走 GitHub Releases，按 tag 归档
-- **本目录**只放：怎么装、怎么验、版本记录
+- **源码快照**在本仓 `companions/fishworld-app/source/flutter/`（从主仓 `E:\WhaleGirl\flutter` 同步而来，只读快照，别直接改这边）
+- **产物**走 GitHub Releases，按 tag 归档（不进 git）
+- **本目录**放：源码快照 + 怎么装、怎么验、版本记录
+
+> 单仓装齐三个东西：插件版（本仓根）· 桌面版源码快照（`companions/fishworld-app/`）·
+> 鱼之宝库（`data/鱼之宝库/`）。
 
 ## 怎么装桌面版
 
