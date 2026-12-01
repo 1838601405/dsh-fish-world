@@ -373,6 +373,9 @@ class FishGrowthEntry {
   final String at;
   final String kind;
   final String text;
+  /// 「原来」—— 2026-11-21 加的。面板 ③ 区要显示「原来 → 现在」。
+  /// 老数据没有这个字段就是空串（那时只能显示现在，看不出变化）。
+  final String before;
   final String quote;
   final String sourceType;
   final String sourceId;
@@ -384,6 +387,7 @@ class FishGrowthEntry {
     this.at = '',
     this.kind = '',
     this.text = '',
+    this.before = '',
     this.quote = '',
     this.sourceType = '',
     this.sourceId = '',
@@ -399,6 +403,7 @@ class FishGrowthEntry {
       at: _s(j['at']),
       kind: _s(j['kind']),
       text: _s(j['text']),
+      before: _s(j['before']),
       quote: _s(j['quote']),
       sourceType: _s(source['type']),
       sourceId: _s(source['id']),
@@ -431,6 +436,8 @@ class FishGrowth {
   final Map<String, int> byKind;
   final List<FishStage> stages;
   final List<FishGrowthEntry> items;
+  /// 纠正记录（2026-11-21 新增）。面板 ④ 改口记录 + ② 「改口」卡读它。
+  final FishCorrections corrections;
   const FishGrowth({
     this.stage = const FishStage(),
     this.total = 0,
@@ -442,6 +449,7 @@ class FishGrowth {
     this.byKind = const <String, int>{},
     this.stages = const <FishStage>[],
     this.items = const <FishGrowthEntry>[],
+    this.corrections = const FishCorrections(),
   });
   factory FishGrowth.fromJson(Object? raw) {
     final j = _m(raw);
@@ -464,6 +472,7 @@ class FishGrowth {
       byKind: {for (final e in byKind.entries) e.key: _i(e.value)},
       stages: [for (final e in _lm(j['stages'])) FishStage.fromJson(e)],
       items: items,
+      corrections: FishCorrections.fromJson(j['corrections']),
     );
   }
   int kindCount(String kind) => byKind[kind] ?? items.where((e) => e.kind == kind).length;
@@ -606,6 +615,9 @@ class FishCollectionItem {
   final int addedAt;
   final int useCount;
   final bool auto;
+  /// 链接的状态（2026-11-27）：待评估 / 不采用 / 已接入。
+  /// 从备注正文里的关键词提出来，做成结构化字段，面板才能做成 chip 并筛。
+  final String status;
   const FishCollectionItem({
     this.name = '',
     this.url = '',
@@ -617,6 +629,7 @@ class FishCollectionItem {
     this.addedAt = 0,
     this.useCount = 0,
     this.auto = false,
+    this.status = '待评估',
   });
   factory FishCollectionItem.fromJson(Object? raw) {
     final j = _m(raw);
@@ -631,6 +644,7 @@ class FishCollectionItem {
       addedAt: _i(j['addedAt']),
       useCount: _i(j['useCount']),
       auto: _b(j['auto']),
+      status: _s(j['status']).isEmpty ? '待评估' : _s(j['status']),
     );
   }
 }
@@ -1166,6 +1180,17 @@ class FishMood {
 }
 
 class FishSnapshot {
+  /// ★ 2026-11-30：快照 schema 版本。读到的版本 > 这个值 ⇒ 走降级（futureVersion=true），
+  ///   只解析认识的字段，不崩。加持久化字段/改结构时 **+1**，并在 assets 里留一份旧样本。
+  static const int currentSchemaVersion = 2;
+  final int schemaVersion;
+
+  /// 快照版本比客户端新（旧客户端读新快照）⇒ 降级提示，不崩。
+  final bool futureVersion;
+
+  /// ★ 2026-11-30 L1：离线期间漏了几条（供 Flutter 面板显示「离线期间有 X 条未回」）。
+  final int offlineMissed;
+  final String offlineAt;
   final bool ok;
   final String generatedAt;
   final List<String> roots;
@@ -1185,6 +1210,10 @@ class FishSnapshot {
   final FishCollection collectionsLinks;
 
   const FishSnapshot({
+    this.schemaVersion = 1,
+    this.futureVersion = false,
+    this.offlineMissed = 0,
+    this.offlineAt = '',
     this.ok = false,
     this.generatedAt = '',
     this.roots = const <String>[],
@@ -1224,6 +1253,11 @@ class FishSnapshot {
       }
     }
     return FishSnapshot(
+      // ★ 2026-11-30：版本容错 —— 缺字段按 1（最老），高版本只标记降级，不拒绝解析。
+      schemaVersion: (json['schemaVersion'] is num) ? (json['schemaVersion'] as num).toInt() : 1,
+      futureVersion: ((json['schemaVersion'] is num ? (json['schemaVersion'] as num).toInt() : 1) > currentSchemaVersion),
+      offlineMissed: (json['offline'] is Map) ? ((json['offline']['missed'] as num?)?.toInt() ?? 0) : 0,
+      offlineAt: (json['offline'] is Map) ? (json['offline']['at']?.toString() ?? '') : '',
       ok: json['ok'] != false,
       generatedAt: _s(json['generatedAt']),
       roots: _ls(json['roots']),
@@ -1268,19 +1302,142 @@ class FishWorld {
 
   static Future<FishSnapshot>? _pending;
 
+  // ── 内存缓存（v4【三、9】stale-while-revalidate）───────────────
+  //
+  // 现状：侧栏切页是条件渲染（fish_pages.dart 的 switch），没有 KeepAlive，
+  // 每次切页都重跑全量解析（桥 → 快照 → 解析），切回来还闪一下 loading。
+  //
+  // 改法：留一份上次成功的快照。
+  //   · 有缓存 → **立刻返回它**（stale），同时后台重拉一次
+  //   · 后台拉到新的 → 更新缓存，并通知订阅者（页面可以 setState 显示新数据）
+  //   · 没缓存 → 走原来那条路
+  //
+  // ★ 工单提醒的两个坑，都处理了：
+  //   ① 「写操作后必须强制刷」—— reload() 会清缓存并等真结果，写操作都调它
+  //   ② 「别让刚提的请求看着像没生效」—— 加 refreshedAt 暴露给面板显示
+  //      「上次刷新 N 秒前」，用户能判断数据新旧
+  static FishSnapshot? _cache;
+  static DateTime? _cacheAt;
+
+  /// 上次成功拿到数据的时间（null = 还没有过）。面板可以拿它显示「N 秒前」。
+  static DateTime? get refreshedAt => _cacheAt;
+
+  /// 后台刷新完成后回调（页面可以订阅，让自己的 setState 跟着更新）。
+  static final List<void Function(FishSnapshot snap)> _listeners = [];
+  static void addRefreshListener(void Function(FishSnapshot snap) fn) => _listeners.add(fn);
+  static void removeRefreshListener(void Function(FishSnapshot snap) fn) => _listeners.remove(fn);
+
+  /// 只读缓存快照（可能为 null）。页面想在首帧就画旧内容时用。
+  static FishSnapshot? get cached => _cache;
+
+  /// 首帧可直接渲染的快照（同步）。
+  ///
+  /// ★ 2026-11-29 工单（切页不闪）：缓存命中时 [load] 给的是 `Future.value(stale)` ——
+  ///   仍要**一个微任务**才 done，FutureBuilder 的首帧必然 `waiting` ⇒ 每次切回已访问页
+  ///   都是「先骨架、再内容」。页面骨架分支改成「waiting 且 [firstFrame] 为 null 才画骨架」。
+  static FishSnapshot? get firstFrame => _cache;
+
+  /// 后台重拉的节流窗口。
+  ///
+  /// ★ 2026-11-29 工单（切页不重拉）：原来缓存命中时**每次都**起一次后台全量拉，
+  ///   切 5 次页 = 5 次全量 + 5 次整页 setState ⇒ 观感是「切完又刷一下」。
+  ///   现在同一窗口内只拉一次；[reload]（写操作后的强制刷新）走无缓存路径，不受节流约束。
+  static const Duration pullThrottle = Duration(seconds: 30);
+
+  static DateTime? _lastPullAt;
+
+  /// 测试桩：真起了几次拉取（前台 + 后台都算）。判据 2「切页 5 次 ≤1」拿它数。
+  static int debugPullCount = 0;
+
+  /// 测试桩：给 [_load] 加人为延迟（默认零 = 不生效）。见 [_load] 里的说明。
+  static Duration debugLoadDelay = Duration.zero;
+
+  /// 测试桩：替换「真拉取」本身（判据 2 用）。
+  ///
+  /// ★ 为什么非要有它：判据 2 要数「切 5 次页拉了几次」。测试环境里真拉取走
+  ///   asset/bridge，在假时钟下**根本不回来** ⇒ `_pending` 一直不空，第二次以后
+  ///   的切页会被「已有在途请求」挡掉，节流拿掉也数不出 5 次（实测过：撤掉节流判据照样绿）。
+  ///   给一个立刻完成的 loader，`_pending` 每次都清空，才数得准。
+  ///   给 null = 走真桥/asset。
+  static Future<FishSnapshot> Function()? debugLoader;
+
+  static Future<FishSnapshot> _pull() => debugLoader?.call() ?? _load();
+
+  /// 测试桩：直接把一份快照塞进缓存（等价「上次已经成功拉到过一次」）。
+  ///
+  /// ★ 为什么要有它：判据 2 要数「切页会不会顺手重拉」，就**不能**用 [debugOverride]
+  ///   （那条路直接返回、根本不进 load 的拉取分支 ⇒ 计数恒 0，判据假绿）。
+  ///   塞缓存 + 清计数，然后正常切页，才数得准。
+  static void seedCacheForTest(FishSnapshot snap) {
+    _cache = snap;
+    _cacheAt = DateTime.now();
+    _lastPullAt = null;
+    debugPullCount = 0;
+  }
+
   static Future<FishSnapshot> load() {
     final override = debugOverride;
     if (override != null) return Future<FishSnapshot>.value(override);
-    return _pending ??= _load();
+
+    // 有缓存：立刻给旧的，后台按节流窗口偷偷刷（stale-while-revalidate）
+    final stale = _cache;
+    if (stale != null) {
+      final now = DateTime.now();
+      final last = _lastPullAt;
+      final mayPull = last == null || now.difference(last) >= pullThrottle;
+      // 已有在途请求、或还在节流窗口内 ⇒ 不拉，只把缓存交出去
+      if (_pending == null && mayPull) {
+        _lastPullAt = now;
+        debugPullCount++;
+        _pending = _pull().then((fresh) {
+          _cache = fresh;
+          _cacheAt = DateTime.now();
+          // 通知订阅者换新数据（页面据此 setState）
+          for (final fn in List.of(_listeners)) {
+            try { fn(fresh); } catch (_) {}
+          }
+          return fresh;
+        }).whenComplete(() => _pending = null);
+      }
+      return Future<FishSnapshot>.value(stale);
+    }
+
+    // 没缓存：等真结果
+    if (_pending == null) {
+      _lastPullAt = DateTime.now();
+      debugPullCount++;
+      _pending = _pull().then((snap) {
+        _cache = snap;
+        _cacheAt = DateTime.now();
+        return snap;
+      }).whenComplete(() => _pending = null);
+    }
+    return _pending!;
   }
 
-  /// 记忆动作写完之后的强制刷新：丢掉旧 future，重新走桥 / 快照。
+  /// 写操作之后的强制刷新：丢掉缓存与在途请求，等真结果。
+  ///
+  /// ★ 这一步不能省 —— 否则她刚提的请求会被旧缓存看成「没生效」。
   static Future<FishSnapshot> reload() {
     _pending = null;
+    _cache = null;
+    _cacheAt = null;
     return load();
   }
 
+  /// 等后台刷新完成（测试/需要确定性的场景用）。
+  static Future<void> waitForRefresh() async {
+    final p = _pending;
+    if (p != null) { try { await p; } catch (_) {} }
+  }
+
   static Future<FishSnapshot> _load() async {
+    // ★ 测试桩：人为拖慢真拉取（默认 0 = 不生效）。
+    //   为什么需要：测试环境里 asset 快照几乎是同步完成的，冷启动那条路
+    //   一帧就出内容 ⇒ 「首帧是骨架」根本量不到（判据 4 会假绿）。
+    if (debugLoadDelay > Duration.zero) {
+      await Future<void>.delayed(debugLoadDelay);
+    }
     lastError = '';
     _bridgeEmpty = false;
     final fromBridge = await _fromBridge();
@@ -1354,9 +1511,17 @@ class FishWorld {
     }
   }
 
+  /// 离线快照的**实际读取情况**（2026-11-29 UI 收口 C8：数据卡要显示「几个文件 · 多少字节」）。
+  /// ★ 为什么放在数据层：页面文件里不许出现 `File(`/`loadString`（架构硬约束 §五.1），
+  ///   所以只有这里知道读了几个文件、读了多大，页面只读这两个数。
+  static int assetFiles = 0;
+  static int assetBytes = 0;
+
   static Future<FishSnapshot?> _fromAsset() async {
     try {
       final raw = await rootBundle.loadString('assets/data/fish_snapshot.json');
+      assetFiles = 1;
+      assetBytes = utf8.encode(raw).length;
       final decoded = jsonDecode(raw);
       if (decoded is Map) {
         return FishSnapshot.fromJson(
@@ -1372,5 +1537,188 @@ class FishWorld {
   /// 测试/重试时清掉进程内缓存（debugOverride 不受影响）。
   static void resetCache() {
     _pending = null;
+    _cache = null;
+    _cacheAt = null;
+    _lastPullAt = null;
+    debugPullCount = 0;
+    _listeners.clear();
   }
+}
+
+// ── 纠正记录（2026-11-21 新增）──────────────────────────────────
+//
+// 来源：插件侧 lib/corrections.mjs 的落盘文件，经 fish-snapshot.mjs 输出。
+// 面板 ④ 改口记录每条两行：场景（第一行）+ 该怎么说（第二行，引用样式）。
+
+/// 一条纠正记录。
+class FishCorrection {
+  final String id;
+  final String at;
+  final String day;
+
+  /// 场景，如「被夸的时候」—— ④ 区第一行
+  final String scene;
+
+  /// 该怎么说 —— ④ 区第二行
+  final String sayInstead;
+
+  /// 她当时说的（可选，检查器里对照用）
+  final String saidWrong;
+
+  /// 真实的那一句（三要素里的「因为哪件事」）
+  final String sourceQuote;
+
+  /// 第几次（面板按这个上色：1 灰 / 2 橙 / 3+ 橙 +「已升级为检查」）
+  final int count;
+
+  /// 是否已升级为检查（第 3 次自动 true）
+  final bool promoted;
+  final String promotedAt;
+  final String lastAt;
+
+  const FishCorrection({
+    this.id = '',
+    this.at = '',
+    this.day = '',
+    this.scene = '',
+    this.sayInstead = '',
+    this.saidWrong = '',
+    this.sourceQuote = '',
+    this.count = 1,
+    this.promoted = false,
+    this.promotedAt = '',
+    this.lastAt = '',
+  });
+
+  factory FishCorrection.fromJson(Object? raw) {
+    final j = _m(raw);
+    return FishCorrection(
+      id: _s(j['id']),
+      at: _s(j['at']),
+      day: _s(j['day']),
+      scene: _s(j['scene']),
+      sayInstead: _s(j['sayInstead']),
+      saidWrong: _s(j['saidWrong']),
+      sourceQuote: _s(j['sourceQuote']),
+      count: _i(j['count']) == 0 ? 1 : _i(j['count']),
+      promoted: j['promoted'] == true,
+      promotedAt: _s(j['promotedAt']),
+      lastAt: _s(j['lastAt']),
+    );
+  }
+
+  /// 「第 N 次」—— 面板 ④ 右上角
+  String get countLabel => '第 ' + count.toString() + ' 次';
+}
+
+/// 纠正记录汇总（面板 ② 「改口」卡 + ④ 两个 tab）。
+class FishCorrections {
+  final int total;
+  final List<FishCorrection> items;
+
+  /// 有对应成长条目的条数 —— 主人要的「已升级 N 条」。
+  /// ★ 和 promoted 不是一个概念：promoted 是次数到了自动升级，
+  ///   upgraded 是真写了成长。混了会让面板撒谎。
+  final int upgraded;
+  final int promoted;
+  final int promoteAt;
+
+  /// ★ 2026-11-21 主人要求四：纠正后有没有复现（执行层生效的证据）
+  final FishRecurrence recurrence;
+
+  const FishCorrections({
+    this.total = 0,
+    this.items = const <FishCorrection>[],
+    this.upgraded = 0,
+    this.promoted = 0,
+    this.promoteAt = 3,
+    this.recurrence = const FishRecurrence(),
+  });
+
+  factory FishCorrections.fromJson(Object? raw) {
+    final j = _m(raw);
+    return FishCorrections(
+      total: _i(j['total']),
+      items: [for (final e in _lm(j['items'])) FishCorrection.fromJson(e)],
+      upgraded: _i(j['upgraded']),
+      promoted: _i(j['promoted']),
+      promoteAt: _i(j['promoteAt']) == 0 ? 3 : _i(j['promoteAt']),
+      recurrence: FishRecurrence.fromJson(j['recurrence']),
+    );
+  }
+
+  /// tab「想通了」：已升级为检查的
+  List<FishCorrection> promotedItems() => items.where((e) => e.promoted).toList();
+
+  /// tab「被纠正」：还没升级的
+  List<FishCorrection> correctedItems() => items.where((e) => !e.promoted).toList();
+}
+
+// ── 复现度量（2026-11-21 主人要求四）──────────────────────────
+//
+// 定位：「每次纠正后，统计接下来 20 轮内同类问题复现次数；
+//       复现 ≥2 次 → 说明执行层或提示词没生效，面板标红并提示」。
+//
+// 所以这不是"又一个统计数字"，是**执行层有没有真生效的证据**。
+// 面板要按它标红 —— 数字好看不好看不重要，重要的是"改了没有"。
+
+/// 一个观察窗口（一次纠正之后的那段）
+class FishRecurrenceWindow {
+  final int correctionAt;
+  final String gate;
+  /// 窗口内复现了几次
+  final int recurred;
+  /// 是否超阈值（面板标红用）
+  final bool exceeded;
+
+  const FishRecurrenceWindow({
+    this.correctionAt = 0,
+    this.gate = '',
+    this.recurred = 0,
+    this.exceeded = false,
+  });
+
+  factory FishRecurrenceWindow.fromJson(Object? raw) {
+    final j = _m(raw);
+    return FishRecurrenceWindow(
+      correctionAt: _i(j['correctionAt']),
+      gate: _s(j['gate']),
+      recurred: _i(j['recurred']),
+      exceeded: j['exceeded'] == true,
+    );
+  }
+}
+
+/// 复现度量汇总。
+class FishRecurrence {
+  final int corrections;
+  final List<FishRecurrenceWindow> windows;
+  final int alarmCount;
+  /// 有警报时的一句话（面板红字用）；空串 = 没事
+  final String alarmText;
+
+  const FishRecurrence({
+    this.corrections = 0,
+    this.windows = const <FishRecurrenceWindow>[],
+    this.alarmCount = 0,
+    this.alarmText = '',
+  });
+
+  factory FishRecurrence.fromJson(Object? raw) {
+    final j = _m(raw);
+    return FishRecurrence(
+      corrections: _i(j['corrections']),
+      windows: [
+        for (final e in _lm(j['windows'])) FishRecurrenceWindow.fromJson(e)
+      ],
+      alarmCount: _lm(j['alarms']).length,
+      alarmText: _s(j['alarmText']),
+    );
+  }
+
+  /// 有没有"纠正了但没用"的证据
+  bool get hasAlarm => alarmCount > 0;
+
+  /// 最近一次纠正之后复现了几次（面板一行摘要用）
+  int get lastRecurred => windows.isEmpty ? 0 : windows.last.recurred;
 }

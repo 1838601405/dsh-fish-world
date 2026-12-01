@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whale_girl/data/fish_data.dart';
-import 'package:whale_girl/fish/fish_status.dart';
+import 'package:whale_girl/features/fish_status.dart';
 
 void main() {
   testWidgets('英雄卡只显示一句状态，不显示记忆原文', (tester) async {

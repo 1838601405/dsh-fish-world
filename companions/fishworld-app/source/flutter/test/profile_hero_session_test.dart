@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/fish/fish_common.dart';
+import 'package:whale_girl/features/fish_common.dart';
 
 // 「鱼的样子」卡显示错乱 + 红卡「请选一个 DSH 会话」两起。
 //
@@ -12,34 +12,49 @@ import 'package:whale_girl/fish/fish_common.dart';
 //    {qq, session:{bridge,config,relation}}，**没有 sessionId 键**；
 //    之前读 owner['sessionId'] 恒为空 ⇒ 一保存就被后端拒。
 void main() {
-  final profileSrc = File('lib/fish/fish_profile.dart').readAsStringSync();
+  final profileSrc = File('lib/features/fish_profile.dart').readAsStringSync();
 
   group('① 鱼的样子卡不再渲染人设正文', () {
-    test('_ProfileHero 不再引用 personaText', () {
-      final idx = profileSrc.indexOf('class _ProfileHero');
-      final end = profileSrc.indexOf('// 测试钩子', idx);
-      final hero = profileSrc.substring(idx, end);
-      expect(hero.contains('personaText'), isFalse,
+    // ★ 2026-11-27 第 5 段 #19 重做：原判据是「找 class _ProfileHero」做源码级断言 ——
+    //   那是**绑死实现结构**的判据，重构（头像+信息并成一张、_ProfileHero 内联）就会假红。
+    //   现在断言的是**不变量**：身份卡的方法体内不许出现人设正文、不许截正文、
+    //   不许有重复标题。方法名可以变，变了一起改（这是诚实的耦合：改结构就得改判据）。
+    final identityStart = profileSrc.indexOf('Widget _identityColumn(');
+    final identityEnd = profileSrc.indexOf('Widget _roleRow(', identityStart);
+    final identity = identityStart >= 0 && identityEnd > identityStart
+        ? profileSrc.substring(identityStart, identityEnd)
+        : '';
+
+    test('身份卡（鱼的样子+信息合并卡）不引用 personaText', () {
+      expect(identity, isNotEmpty, reason: '身份列方法要存在（重构后叫 _identityColumn）');
+      expect(identity.contains('personaText'), isFalse,
           reason: '正文归「人设卡」，鱼的样子卡别再整段塞进来');
-      expect(hero.contains('maxLines: 3'), isFalse,
+      expect(identity.contains('maxLines: 3'), isFalse,
           reason: '原来就是 maxLines:3 直接截正文前 3 行，把分隔线也截进来了');
     });
 
-    test('改成固定文案「当前角色 · <roleId>」', () {
-      final idx = profileSrc.indexOf('class _ProfileHero');
-      final end = profileSrc.indexOf('// 测试钩子', idx);
-      final hero = profileSrc.substring(idx, end);
-      expect(hero.contains("'当前角色 · ' + roleId"), isTrue);
-      expect(hero.contains("roleId.isEmpty ? '当前角色'"), isTrue);
+    test('当前角色是固定 label:value，不是正文摘要', () {
+      expect(identity.contains("_kv('当前角色'"), isTrue,
+          reason: '重构后改成 label:value 分列，语义同「当前角色 · <roleId>」');
     });
 
     test('没有重复的「DeepSeek 小鲸鱼 · 角色卡」标题行', () {
-      // 卡片标题已是「鱼的样子」，正文第一行标题不该再出现一次。
-      final idx = profileSrc.indexOf('class _ProfileHero');
-      final end = profileSrc.indexOf('// 测试钩子', idx);
-      final hero = profileSrc.substring(idx, end);
-      expect(hero.contains('角色卡'), isFalse);
-      expect(hero.contains('小鲸鱼'), isFalse);
+      // ★ 注释里可以提「角色卡」（描述设计），只有**渲染代码**里出现才算重复标题。
+      //   先剥掉 // 注释再断言（M59：按文本扫的检查器，注释也算输入）。
+      final rendered = identity.replaceAll(RegExp(r'//.*'), '');
+      expect(rendered.contains('角色卡'), isFalse);
+      expect(rendered.contains('小鲸鱼'), isFalse);
+    });
+
+    test('人设正文只出现在人设卡之后，不外溢进身份卡', () {
+      // personaText 的合法位置：人设摘要 / 编辑器（都在配置列及其后）。
+      // 非法位置：身份卡区域（_identityColumn → _roleRow 之间）。
+      final all = RegExp('personaText').allMatches(profileSrc).map((m) => m.start).toList();
+      expect(all, isNotEmpty, reason: '人设卡编辑器仍要用正文（这里不是要删它）');
+      for (final pos in all) {
+        expect(pos < identityStart || pos > identityEnd, isTrue,
+            reason: 'personaText 不许出现在身份卡区域（那是鱼的样子+信息合并卡）');
+      }
     });
   });
 

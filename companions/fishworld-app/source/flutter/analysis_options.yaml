@@ -9,6 +9,15 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+# ★ 2026-11-29：`_bak/` 是改前备份目录（本仓规矩：备份落 _bak，见 AGENTS §五.6），
+#   analyzer 会把它一起扫，于是 `flutter analyze` 长期挂着 340 条 error，
+#   把「error 数 == 0」这条判据彻底废掉（检查报红但没人能修）。
+#   备份不是产品代码 ⇒ 只从分析里排除，文件一个不动。
+analyzer:
+  exclude:
+    - "_bak/**"
+    - "build/**"
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`

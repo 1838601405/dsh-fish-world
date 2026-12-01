@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/pages.dart';
-import 'package:whale_girl/notes_canvas.dart';
+import 'package:whale_girl/ui/pages.dart';
+import 'package:whale_girl/ui/notes_canvas.dart';
 import 'package:whale_girl/data/whale_data.dart';
 
 void main() {

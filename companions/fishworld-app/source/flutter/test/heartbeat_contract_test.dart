@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'test_support.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final svc = File('lib/desktop/qq_service_io.dart').readAsStringSync();
   final gw = File('lib/data/qq_gateway_io.dart').readAsStringSync();
-  final qq = File('lib/fish/fish_qq.dart').readAsStringSync();
+  final qq = readQqModule(); // 第 6 段 #20 拆分后要读整个模块（见 test_support.dart）
 
   group('① 启动 3 秒内写一次', () {
     test('有启动兜底计时器，且是 3 秒', () {

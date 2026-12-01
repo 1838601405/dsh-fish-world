@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whale_girl/data/fish_data.dart';
 import 'package:whale_girl/data/wish_source_io.dart';
-import 'package:whale_girl/fish/fish_wishes.dart';
+import 'package:whale_girl/features/fish_wishes.dart';
 
 void main() {
   test('桌面 pending.json 有候选 -> 图文件在才算', () async {

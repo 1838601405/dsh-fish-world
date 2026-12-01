@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'theme/whale_tokens.dart';
-import 'theme_controller.dart';
-import 'app_shell.dart';
-import 'theme_boot_stub.dart' if (dart.library.io) 'theme_boot_io.dart' as boot;
+import 'core/theme_controller.dart';
+import 'core/app_shell.dart';
+import 'core/theme_boot_stub.dart' if (dart.library.io) 'core/theme_boot_io.dart' as boot;
 import 'desktop/qq_service_stub.dart'
     if (dart.library.io) 'desktop/qq_service_io.dart' as desk;
 

@@ -508,6 +508,19 @@ class _DesktopQqGateway implements QqGateway {
   }
 
   @override
+  Future<String> asrModelDir() async {
+    try {
+      final f = File(_dshHome() + Platform.pathSeparator + 'qq-bridge-config.json');
+      if (!f.existsSync()) return '';
+      final raw = jsonDecode(f.readAsStringSync());
+      if (raw is! Map) return '';
+      return (raw['语音模型目录'] ?? '').toString();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>?> saveConfig({String? baseUrl, String? token}) async {
     final c = _cfg();
     if (baseUrl != null && baseUrl.trim().isNotEmpty) c['baseUrl'] = baseUrl.trim();

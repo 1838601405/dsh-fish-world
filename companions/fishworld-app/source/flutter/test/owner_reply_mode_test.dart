@@ -17,7 +17,7 @@ void main() {
       if (f.existsSync()) backendFiles[name] = f.readAsStringSync();
     }
   }
-  final profileSrc = File('lib/fish/fish_profile.dart').readAsStringSync();
+  final profileSrc = File('lib/features/fish_profile.dart').readAsStringSync();
 
   group('后端 · 保存不再要求会话', () {
     test('校验里没有「请选一个 DSH 会话」这句了', () {
@@ -60,7 +60,12 @@ void main() {
       final body = api.substring(idx, idx + 900);
       expect(body.contains('ownerSession'), isTrue,
           reason: '路由必须看会话有没有绑');
-      expect(body.contains("return ownerReplyMode(ownerSession) === 'api'"), isTrue);
+      expect(body.contains("return ownerReplyMode(ownerSession) === 'api'"), isTrue,
+          reason: '没绑会话时要走 API 直回（2026-11-26 B7 后还带 enabled 条件）');
+      // ★ 2026-11-26 治理 B7/B8：群聊与 ownerKnown=false 分支在主人私聊判断**之前**返回，
+      //   所以主人私聊这格仍是「绑了会话→会话，没绑（且开关允许）→API」。
+      expect(body.contains("ownerReplyMode(ownerSession) === 'api' && enabled === true"), isTrue,
+          reason: 'enabled 只该管「主人私聊没绑会话时要不要 API 兜底」');
       // 旧写法是 `if (k === 'private' && ... u === owner) return false` —— 无条件走会话
       expect(body.contains('if (k === \'private\' && owner && u === owner) return false'), isFalse,
           reason: '无条件把主人私聊钉成会话，就是这次要拆掉的东西');
@@ -70,9 +75,16 @@ void main() {
       if (!hasPlugin) return;
       final idx = backendFiles['index.js'] ?? '';
       final pos = idx.indexOf('function shouldUseChatApi(message)');
-      final body = idx.substring(pos, pos + 900);
+      final body = idx.substring(pos, pos + 1500);
       expect(body.contains('ownerSession'), isTrue);
-      expect(body.contains('rel.sessionId'), isTrue);
+      // ★ 2026-11-26 治理 B8：ownerQQ/ownerSession 不再就地 try/catch，
+      //   改由 chat-api.mjs 的 ownerRouteInfo 判三态（读到 / 读不到但绑了 / 没绑）。
+      expect(body.contains('ownerRouteInfo('), isTrue,
+          reason: '三态判定要集中在 ownerRouteInfo，别在调用处各写一份');
+      expect(body.contains('ownerSession: info.ownerSession'), isTrue,
+          reason: '会话要经三态结果传进去');
+      expect(body.contains('ownerKnown: info.ownerKnown'), isTrue,
+          reason: 'B8：读不到主人 QQ 要显式传下去，不许静默当「没绑」');
     });
 
     test('API 路径与会话路径共用同一套人设 + 记忆', () {
@@ -113,16 +125,29 @@ void main() {
 
     test('_replyMode 从后端读，缺字段时按会话有无自判', () {
       expect(profileSrc.contains("final mode = (r['replyMode'] ?? '').toString();"), isTrue);
-      expect(profileSrc.contains("_replyMode = mode.isNotEmpty"), isTrue);
-      expect(profileSrc.contains("? mode\n            : (_ownerSession.isNotEmpty ? 'session' : 'api')"), isTrue);
+      expect(profileSrc.contains('_replyMode = mode.isNotEmpty'), isTrue);
+      // ★ 2026-11-21：别钉死换行格式（行宽一变就假红）。
+      //   只认语义：非空用后端的，空了按「有没有会话」判。
+      final seg = profileSrc.substring(
+          profileSrc.indexOf('_replyMode = mode.isNotEmpty'),
+          profileSrc.indexOf('_replyMode = mode.isNotEmpty') + 200);
+      expect(seg.contains('? mode'), isTrue, reason: '后端给了就用后端的');
+      expect(seg.contains("_ownerSession.isNotEmpty ? 'session' : 'api'"), isTrue,
+          reason: '缺字段时按会话有无自判');
     });
 
     test('保存成功时消费后端 replyMode（不自己猜）', () {
       final idx = profileSrc.indexOf('bridgeFishProfile(name: name');
       final body = profileSrc.substring(idx, idx + 1600);
       expect(body.contains("r['replyMode']"), isTrue);
-      expect(body.contains("_actionMsg = '已保存 · '"), isTrue);
-      expect(body.contains("applied == 'api' ? ' · API 直回' : ' · 投会话'"), isTrue);
+      // ★ 2026-11-21：上一轮改了「保存成功不闪『已保存』」——
+      //   按钮恒为「保存」，状态由右边的「已绑定 · …」表达。
+      //   所以这里不再断言 `_actionMsg = '已保存 · '`（那是旧行为）。
+      //   改断言真正要保的东西：后端给的 replyMode 被采用、且模式后缀也取自它。
+      expect(body.contains('final applied = mode.isNotEmpty'), isTrue,
+          reason: '要消费后端 replyMode，缺字段才自己判');
+      expect(body.contains("applied == 'api' ? ' · API 直回' : ' · 投会话'"), isTrue,
+          reason: '模式后缀要跟着后端真值走');
     });
 
     test('保存成功不清输入', () {

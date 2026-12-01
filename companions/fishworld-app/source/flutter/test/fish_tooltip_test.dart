@@ -2,8 +2,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/app_shell.dart';
-import 'package:whale_girl/fish_tooltip.dart';
+import 'package:whale_girl/core/app_shell.dart';
+import 'package:whale_girl/ui/fish_tooltip.dart';
 
 void main() {
   testWidgets('切页后 tooltip 不残留', (tester) async {
