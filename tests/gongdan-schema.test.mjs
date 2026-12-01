@@ -1,11 +1,16 @@
 // 工单 index.json schema 强约束（2026-12-01 · 工单 C）
 //
 // 判据 2：缺字段 JSON → 拒绝 + 回退（不做事后文本解析）。
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+// ★ 测试卫生：临时根登记，跑完整体删（防直接 node --test 漏进真 %TEMP%）。
+const _临时根们 = []
+const 新临时根 = (p) => { const d = mkdtempSync(join(tmpdir(), p)); _临时根们.push(d); return d }
+after(() => { for (const d of _临时根们) { try { rmSync(d, { recursive: true, force: true }) } catch {} } })
 
 import {
   validateTicketSchema, saveTicket, listTickets, maybeCreateTicket, TICKET_SCHEMA, TICKET_DIR,
@@ -54,7 +59,7 @@ test('判据2c：类型/枚举/来源细节不对都要红', () => {
 })
 
 test('判据2d：saveTicket 遇到不合格条目 → 抛错、不落半张', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gd-schema-'))
+  const root = 新临时根('gd-schema-')
   // 用一个 renderTicket 不查、但 schema 会查的字段：createdAt 不可解析
   assert.throws(
     () => saveTicket(root, {
@@ -68,7 +73,7 @@ test('判据2d：saveTicket 遇到不合格条目 → 抛错、不落半张', ()
 })
 
 test('判据2e：maybeCreateTicket 缺来源字段 → 拒绝 + 回退（ok:false，reason 说明）', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gd-schema2-'))
+  const root = 新临时根('gd-schema2-')
   const r = maybeCreateTicket({ root, text: '记得要交周报', chatType: 'private' }) // 缺 chatKey
   assert.equal(r.ok, false)
   assert.ok(/缺来源|chatKey/.test(r.reason), r.reason)
@@ -76,7 +81,7 @@ test('判据2e：maybeCreateTicket 缺来源字段 → 拒绝 + 回退（ok:fals
 })
 
 test('判据2f：读到坏条不崩，标 invalid + 原因（不假成功）', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gd-schema3-'))
+  const root = 新临时根('gd-schema3-')
   // 先正常存一张
   const ok = maybeCreateTicket({ root, text: '记得把文档补一下。', chatType: 'private', chatKey: 'private:9', messageId: 'm9' })
   assert.equal(ok.ok, true, ok.reason)

@@ -2,9 +2,9 @@
 //
 // 判据 1-7 各一条以上，每条都能红（末尾有「必红」说明）。
 // 判据 8（app 页）不在这里，归 Flutter widget test。
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -14,7 +14,14 @@ import {
   newTicketId, STATUSES, TICKET_DIR, DEDUPE_WINDOW_MS,
 } from '../lib/gongdan.mjs'
 
-const 临时根 = () => mkdtempSync(join(tmpdir(), 'fw-gd-'))
+// ★ 2026-12-01 修测试卫生：每个临时根登记，跑完整体删（否则直接 `node --test` 跑会漏进真 %TEMP%）。
+const _临时根们 = []
+const 临时根 = () => {
+  const d = mkdtempSync(join(tmpdir(), 'fw-gd-'))
+  _临时根们.push(d)
+  return d
+}
+after(() => { for (const d of _临时根们) { try { rmSync(d, { recursive: true, force: true }) } catch {} } })
 
 // ── 判据 5：群聊不触发（阳性对照：同文本私聊必须触发） ──────────────
 test('判据5：群聊一律不认；同文本走私聊必须认（阳性对照）', () => {
