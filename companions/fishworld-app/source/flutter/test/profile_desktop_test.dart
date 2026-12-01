@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whale_girl/data/qq_gateway_io.dart';
-import 'package:whale_girl/fish/fish_profile.dart' show shouldFillInputFromServer;
+import 'package:whale_girl/features/fish_profile.dart' show shouldFillInputFromServer;
 
 // 桌面版「鱼的设定」三条规矩的接线断言（源码级，不跑 widget 树）：
 //   1. 不出现「主人会话」下拉 / 「绑错等于鱼认错人」红条；
@@ -11,7 +11,7 @@ import 'package:whale_girl/fish/fish_profile.dart' show shouldFillInputFromServe
 // 为什么不跑 widget：页面首帧会拉真实 IO，widget 测试会挂死在 10 分钟超时上
 // （实测三次），这里改成读源码 + 真实读写临时目录，判据一样能红。
 void main() {
-  final src = File('lib/fish/fish_profile.dart').readAsStringSync();
+  final src = File('lib/features/fish_profile.dart').readAsStringSync();
   final gw = File('lib/data/qq_gateway_io.dart').readAsStringSync();
 
   test('桌面分支没有「主人会话」下拉', () {

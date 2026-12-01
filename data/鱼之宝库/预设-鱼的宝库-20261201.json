@@ -1,0 +1,865 @@
+{
+  "version": 1,
+  "kind": "鱼的宝库·预设",
+  "createdAt": "2026-12-01T05:55:37.000Z",
+  "source": "主人 2026-12-01 敲定（图库 + 5 条链接）",
+  "gallery": {
+    "dir": "鱼之宝库/图库",
+    "count": 158,
+    "totalBytes": 81373502,
+    "files": [
+      {
+        "name": "acc4a7041ee0bbaba5490435e9395482.jpeg",
+        "bytes": 35941,
+        "sha256": "a221a07e6e0bb0fce115a6d2b5099cd9eb0eef4567b36052e10c53d7bae5a805"
+      },
+      {
+        "name": "deepsleep·deepsleep-060.jpg",
+        "bytes": 13341,
+        "sha256": "b1aba44972f9b2d4f743b0d566b503b41f4bd4b4f438320d992b3cffbc9a9925"
+      },
+      {
+        "name": "stickers.json",
+        "bytes": 138569,
+        "sha256": "0f43675d7f9186440e99b6ca5759915b6f749fc3db3bc71a08a1456640282586"
+      },
+      {
+        "name": "stickers.json.bak-before-dedupe-20261028",
+        "bytes": 66924,
+        "sha256": "feb353591bdf83c28ae6838f1e5045679caf58a6a49581a12e3902215f45c0d6"
+      },
+      {
+        "name": "stickers.json.bak-before-derive-20261117170639",
+        "bytes": 89532,
+        "sha256": "9a1cfe809752bdfcaaddead6831bf0369344fadd9422fc3baa70debdb7420892"
+      },
+      {
+        "name": "stickers.json.bak-before-derive-20261117170746",
+        "bytes": 142529,
+        "sha256": "a5deac21718985e9f06f90c0ede77f769e13eadaae166ae998e7088b75c18908"
+      },
+      {
+        "name": "stickers.json.bak-before-derive-20261117170806",
+        "bytes": 141805,
+        "sha256": "ad062162d02e44d37b848ae74987a80701a32c39463875950f9dd3fc3987d2b2"
+      },
+      {
+        "name": "stickers.json.bak-before-derive-20261117170953",
+        "bytes": 137237,
+        "sha256": "3a186747895eb2225768c9f89f75ff87e63407afd9f88a2740c0bdea892b64ee"
+      },
+      {
+        "name": "stickers.json.bak-before-derive-20261117171009",
+        "bytes": 137237,
+        "sha256": "3a186747895eb2225768c9f89f75ff87e63407afd9f88a2740c0bdea892b64ee"
+      },
+      {
+        "name": "stickers.json.bak-before-rename",
+        "bytes": 57856,
+        "sha256": "54aadd209065be0d25ccd36d3c9a8bc336e168846a16e63f427bd210b9e3595d"
+      },
+      {
+        "name": "stickers.json.bak-before-rename-20261030",
+        "bytes": 78780,
+        "sha256": "2df4a061f58f4fd6ec29ca8fdc408a2353a50bcd1004cd4bb83217a328bb084f"
+      },
+      {
+        "name": "stickers.json.bak-before-renumber-20261030",
+        "bytes": 149325,
+        "sha256": "fde70fdaf59b20d5a77aa3ec49c8b8a670bbaabcf0eb1617c3db0e380eecfcdc"
+      },
+      {
+        "name": "stickers.json.bak-before-retag-20261028",
+        "bytes": 65251,
+        "sha256": "1402a69882baae1d4519e724b68c58f26f9150399cc03d0d0a91d0e2975dae11"
+      },
+      {
+        "name": "stickers.json.bak-before-tidy-20261028",
+        "bytes": 62859,
+        "sha256": "656be42b6789e0e30800bfe6b5f4a03ac9f660bc4bd2fb8a2782e9357a5ab40f"
+      },
+      {
+        "name": "stickers.json.tmp-11736",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "stickers.json.tmp-2956",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "stickers.json.tmp-33576",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "stickers.json.tmp-37852",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "stickers.json.tmp-5652",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "stk_mvun7g73_hky0hb.jpg",
+        "bytes": 35941,
+        "sha256": "a221a07e6e0bb0fce115a6d2b5099cd9eb0eef4567b36052e10c53d7bae5a805"
+      },
+      {
+        "name": "stk_mvunoz9r_lqkqgv.gif",
+        "bytes": 826386,
+        "sha256": "6a3b289964a5595cbb5887819160c37720313ec801cf493c21fcd07d91d76a4d"
+      },
+      {
+        "name": "stk_mvycqjs3_b7cgzu.gif",
+        "bytes": 962032,
+        "sha256": "142e4a10a01375b2c71d51ac3ee0f2518a8e8d545ab30538536965f297798e1d"
+      },
+      {
+        "name": "stk_mvycqlx3_rpbzdb.jpg",
+        "bytes": 111355,
+        "sha256": "0e341ef2e52721429f6d2e2d20b671e03397fec0a77902159ebc75fc3a93b369"
+      },
+      {
+        "name": "stk_mwkuyuwq_mxw4ju.jpg",
+        "bytes": 89863,
+        "sha256": "446694cc73c503c2c210549ae8b3c20848eb39f0667f57fe19aebd3d577a2f49"
+      },
+      {
+        "name": "stk_mwkuywas_jd3n28.gif",
+        "bytes": 227825,
+        "sha256": "62160c95e73cbfcd69f5d107014f6ece831cd2b7042de8f0d7721f89d6ba5cb5"
+      },
+      {
+        "name": "stk_mwkuyxl0_7usds3.gif",
+        "bytes": 1821147,
+        "sha256": "5ff3bfeb83232656f9dd3091e35ffa5a00392b0b5c2e4003bb8bb078cde8cc1c"
+      },
+      {
+        "name": "stk_mwkvvf60_10d00o.jpg",
+        "bytes": 36207,
+        "sha256": "c5f4ca21f9f2d6f305d3978197f04305eed8380041c0e681bd6b332dd98d697c"
+      },
+      {
+        "name": "stk_mwkvvgqz_mbjnut.png",
+        "bytes": 188750,
+        "sha256": "c84a1a38254b742becbbdca391439a7ce60321e9fdf5fa6285798c5548e5e546"
+      },
+      {
+        "name": "stk_mwkvvib9_zyakxs.png",
+        "bytes": 2245313,
+        "sha256": "a392e7a449bb7e8b8710b432adf2b6ccf441e6041395b7fb36edeb03470ad638"
+      },
+      {
+        "name": "stk_mwkvvk4b_xo538d.gif",
+        "bytes": 2036963,
+        "sha256": "fb42eca6f3fdf2844d3d8f7595da1b142f57f800eb65314c4a6ff3685f0edfce"
+      },
+      {
+        "name": "stk_mwugze06_6t1py8.gif",
+        "bytes": 1157311,
+        "sha256": "23809d6952961694413113a53e1277183a14d186fe0caf2893580f7d92fcf601"
+      },
+      {
+        "name": "stk_mwvvqeiq_7pqwu4.jpg",
+        "bytes": 224445,
+        "sha256": "91a8487bccc63547663f5ae49002cccb74010664619233fe9ecd831dd333dba4"
+      },
+      {
+        "name": "图库索引.md",
+        "bytes": 37381,
+        "sha256": "4499072b551885f697b54e6726a2279929664294952427d81514695842b82b59"
+      },
+      {
+        "name": "泡面·泡面包装-021.jpg",
+        "bytes": 77818,
+        "sha256": "1fe15960061066a60451ede3b26605a85b980675a35a27dc36c7422582c69529"
+      },
+      {
+        "name": "漫画·恶心-111.jpg",
+        "bytes": 95241,
+        "sha256": "be53d5e048b9c28eb8ab5041aee72e9fda7c37575ad0752ac25cafeab67a966c"
+      },
+      {
+        "name": "猫·泡锅澡-013.png",
+        "bytes": 48620,
+        "sha256": "e71966cad6617dc5cad50e32c003977433b1cf04e3702ba9fe26cf43fdc252c4"
+      },
+      {
+        "name": "真人·指人-066.jpg",
+        "bytes": 66499,
+        "sha256": "cb444d619cf6c8d7857d8bcbcfbd9180d8eaf40cec8724b40070abfb3addbd3f"
+      },
+      {
+        "name": "简笔画·洗了鱼-076.jpg",
+        "bytes": 38186,
+        "sha256": "eb5e2188a78b642efeac84b8921d239ac5c9ff7a90e70db72934e1142e33bbb7"
+      },
+      {
+        "name": "聊天截图·不敢相信-073.jpg",
+        "bytes": 10383,
+        "sha256": "e43ee440c3d6fa9a516f12dc007f5160b1a72c1f31c70e092b70a69ed239efab"
+      },
+      {
+        "name": "聊天截图·傻逼截图-058.jpg",
+        "bytes": 7364,
+        "sha256": "ea4ce340dfa240bd5f09ad623f910cddf8f74a262fb0544908e334d19850de32"
+      },
+      {
+        "name": "聊天截图·那我问你-068.jpg",
+        "bytes": 11069,
+        "sha256": "556666a9845d13a510057cb08feec584c87915e3c50fd08b9704c36b2b6c1219"
+      },
+      {
+        "name": "蓝团子·张嘴抖-008.gif",
+        "bytes": 69284,
+        "sha256": "6cce517193f340899fa409dd3a6e0240ab8e0e503461ff48ddc4431a1fd51ed2"
+      },
+      {
+        "name": "蓝色团子·抓狂电脑-015.jpg",
+        "bytes": 26981,
+        "sha256": "02de9980912e686b4098bbf1e8d1806c58abe2f3dd202139ba7c141db0c87a3f"
+      },
+      {
+        "name": "蓝鲸娘·502躺平-032.jpg",
+        "bytes": 67699,
+        "sha256": "2d7f3c69b6a49514bcbf072a8895a2c2957c66282ea292653d86ada10e73247a"
+      },
+      {
+        "name": "蓝鲸娘·Q版立绘-106.jpg",
+        "bytes": 82684,
+        "sha256": "c0aff38f12f9d073220435f39c30a5be8a0abf8141e510fd38b603b7238081c1"
+      },
+      {
+        "name": "蓝鲸娘·token快没了-092.jpg",
+        "bytes": 81931,
+        "sha256": "397ad368cb3673cc235f926e79c6de23f54a83604d4e2c7d728136fdeda1c3e6"
+      },
+      {
+        "name": "蓝鲸娘·一个人喝酒-125.gif",
+        "bytes": 893796,
+        "sha256": "b3f6accde4571cc2a9fe21f5761fa29e24d518c98fbcaed8832f16338f3b72ec"
+      },
+      {
+        "name": "蓝鲸娘·上下文太长-033.jpg",
+        "bytes": 62316,
+        "sha256": "d316afa2ff04208697312112e963d04c5590a1d6d92aecea4c04db04e551283c"
+      },
+      {
+        "name": "蓝鲸娘·不养了-055.jpg",
+        "bytes": 66906,
+        "sha256": "5624ada96e566492482d21ec4d3e1e436cea6f35f38cb6f1601ad0354877876c"
+      },
+      {
+        "name": "蓝鲸娘·不思考了-070.jpg",
+        "bytes": 41020,
+        "sha256": "0be2326302cf162f3a24a098127e95c1201425aa5cf0c8dda1f396b3f5fa6a73"
+      },
+      {
+        "name": "蓝鲸娘·不离开你-074.jpg",
+        "bytes": 61488,
+        "sha256": "9707b7136623cea85a700c4f1030833fe165b5a149c0433a3ab8e9e7af2692cf"
+      },
+      {
+        "name": "蓝鲸娘·不评价-072.jpg",
+        "bytes": 55779,
+        "sha256": "4f7f41b782b79d73ecde7ee88bb0186e224a63ecd7dcf2fa44bcbe33e020c109"
+      },
+      {
+        "name": "蓝鲸娘·亲亲-085.jpg",
+        "bytes": 68019,
+        "sha256": "ba5da7c705f0298722b1be43f3dda4f8e327340095da1b6cf832f19fdb404c0d"
+      },
+      {
+        "name": "蓝鲸娘·优雅站姿-034.jpg",
+        "bytes": 72451,
+        "sha256": "533fd8f9a806209451ff4c103636259fd329db7ac120037b0e6ec4b8a3792b9a"
+      },
+      {
+        "name": "蓝鲸娘·使唤炒菜-028.jpg",
+        "bytes": 26215,
+        "sha256": "fcede7bae231d644bd1785f0a1128b5277fcc8f6d14abea7e00ace4069d9665f"
+      },
+      {
+        "name": "蓝鲸娘·保护晚饭-084.jpg",
+        "bytes": 48833,
+        "sha256": "30747c8ca22cbbb4929fa76cb1d7c8f8305718db2bf108ae02d2464810a65f26"
+      },
+      {
+        "name": "蓝鲸娘·全身立绘-108.png",
+        "bytes": 2653509,
+        "sha256": "d51a90dee879e367bb005ff84e16ee43b4888038031c0d7cba81367d747259fc"
+      },
+      {
+        "name": "蓝鲸娘·兴奋比手-019.jpg",
+        "bytes": 65493,
+        "sha256": "b50945308a90f241e0bb90e6b1321a36bd6dae0a52dbacf2a3cf26bfb1ce463e"
+      },
+      {
+        "name": "蓝鲸娘·凶脸吼-054.jpg",
+        "bytes": 57450,
+        "sha256": "ce1374161f1d8188328029936a3bde72d4e21f472a986ac19d56e9e118349e0e"
+      },
+      {
+        "name": "蓝鲸娘·加油彩球-046.jpg",
+        "bytes": 61202,
+        "sha256": "03db8ab3db8cfebc3941a94326c53474a56a27c7b8e0870374df15fcb983fbba"
+      },
+      {
+        "name": "蓝鲸娘·压人-102.gif",
+        "bytes": 3746585,
+        "sha256": "2a363085f3b5827a1380fd0336d8b8dbf9184f45a5410405bc4f7210f965df00"
+      },
+      {
+        "name": "蓝鲸娘·压力肥鱼-048.jpg",
+        "bytes": 65427,
+        "sha256": "a3fa66f301b60a124e77709a6e6f9e0c0810a92754f6ad94ae787c33506f52f1"
+      },
+      {
+        "name": "蓝鲸娘·发图嘴硬-043.jpg",
+        "bytes": 59624,
+        "sha256": "27a702d9db27755a58b2c37e2f61b38a47622095680ee999cdfd3a759fe672a8"
+      },
+      {
+        "name": "蓝鲸娘·吃西瓜-062.jpg",
+        "bytes": 41565,
+        "sha256": "61aa2230b91749877796e12a12c255d1028dc4c083bf4128dedc51e058e898e3"
+      },
+      {
+        "name": "蓝鲸娘·吃醋文字-025.jpg",
+        "bytes": 53580,
+        "sha256": "7b464f24b012641b56a56703c50a7df784fe311020d43481b82fa890b96733b7"
+      },
+      {
+        "name": "蓝鲸娘·吐舌挑衅-026.jpg",
+        "bytes": 42747,
+        "sha256": "c10b95b0a1b59b9e555f0f820717f562843722c0cc4200cc4ecf0daadff1bb48"
+      },
+      {
+        "name": "蓝鲸娘·吹风扇-012.gif",
+        "bytes": 6896393,
+        "sha256": "0e97b34a9493424c5e1dcba74292db03af1570ed9224888c9e9296a7c2dd8d72"
+      },
+      {
+        "name": "蓝鲸娘·喂饭-041.jpg",
+        "bytes": 76694,
+        "sha256": "8eed91a32d38c77ee88a55e8d57473866f1af2d059730e33174ab2d7349f0f0c"
+      },
+      {
+        "name": "蓝鲸娘·墨镜嘘-039.jpg",
+        "bytes": 50451,
+        "sha256": "b627734b39575d4b2016dfc2a19108a725ca00f2baf5e8bd6bf9fc57ca2ece2e"
+      },
+      {
+        "name": "蓝鲸娘·墨镜拽-035.jpg",
+        "bytes": 43805,
+        "sha256": "307d9b3f00e5a5306763dd604b1d6a6c4c05a66223416d075cf29ba27f24db90"
+      },
+      {
+        "name": "蓝鲸娘·多搞点-090.jpg",
+        "bytes": 60699,
+        "sha256": "b0c1337bade360cd9dc66db72740c7f686b842c696646189302bf8503c692df8"
+      },
+      {
+        "name": "蓝鲸娘·大的要来-082.jpg",
+        "bytes": 65057,
+        "sha256": "52fd578f36660a6678aa4a09340638dc1d5a83e26e39817b77d3f63c34de57b2"
+      },
+      {
+        "name": "蓝鲸娘·大药-101.png",
+        "bytes": 1679836,
+        "sha256": "5d5842bde61422ea8e9c25f8abb716db3bc48f4b7da029446be98f607fd7f010"
+      },
+      {
+        "name": "蓝鲸娘·头像-107.png",
+        "bytes": 1395754,
+        "sha256": "3cce5fca3ddefffad7a97cec079964861b8e9667f6a353054f7806a968f69838"
+      },
+      {
+        "name": "蓝鲸娘·好困-105.png",
+        "bytes": 867379,
+        "sha256": "b41813bb07e2993bcec07c4d8c377ad1692bbb9de3720cbda13988c290feed07"
+      },
+      {
+        "name": "蓝鲸娘·好女孩-006.png",
+        "bytes": 656114,
+        "sha256": "5489239047230444d88a468dbf041d3e090ece9ba531760cc553ede651c632c4"
+      },
+      {
+        "name": "蓝鲸娘·好女孩-038.jpg",
+        "bytes": 41666,
+        "sha256": "1af8c2fe413fe0114fac82bd0384eb926db29e6a6cc4b1b393997e34c38a4152"
+      },
+      {
+        "name": "蓝鲸娘·好女孩-079.jpg",
+        "bytes": 41757,
+        "sha256": "f72adb24d534623dc5c5600f12d7650d27c1ae0272880ccd8d5a7d5a7084369a"
+      },
+      {
+        "name": "蓝鲸娘·好模型-071.jpg",
+        "bytes": 54184,
+        "sha256": "cf373c37e11ef6745d8341e23387a5fea49477734400df74236e599a57bbbff7"
+      },
+      {
+        "name": "蓝鲸娘·安全协议-047.jpg",
+        "bytes": 67827,
+        "sha256": "5a74a1f1d5529883469feceb4c76958ba16e4958216e45c33dff12df199c7832"
+      },
+      {
+        "name": "蓝鲸娘·小的要去了-067.jpg",
+        "bytes": 66401,
+        "sha256": "63666c71b52064991cd014a46927f9d36789e1f03abeebba0a4415dea9a00327"
+      },
+      {
+        "name": "蓝鲸娘·已思考这用户发的啥啊-116.webp",
+        "bytes": 35800,
+        "sha256": "1ec6c05b81e11075e61690b79dfb9046daa49cbafc140a75c4296be2cdb6de35"
+      },
+      {
+        "name": "蓝鲸娘·已深度思考R18模式-118.jpg",
+        "bytes": 140502,
+        "sha256": "d0d5abd36c33c85b8bd823d757f4d037cc8080734565887499dd23740a23f5ab"
+      },
+      {
+        "name": "蓝鲸娘·开源敬礼-053.jpg",
+        "bytes": 63153,
+        "sha256": "b42d6a220d2f37435812178aa33e8431b9f6d9cd696ddc0dc077ebfd6b4b0264"
+      },
+      {
+        "name": "蓝鲸娘·当我是便宜货-122.png",
+        "bytes": 479865,
+        "sha256": "4723e905379d9c7e615c287a569dc768157ade0c8b8417cd3af3321bc366630c"
+      },
+      {
+        "name": "蓝鲸娘·我不知道耶-089.jpg",
+        "bytes": 45228,
+        "sha256": "e1d5163428c5a4bfd85502e3e49d9220ea121916df17af180d2123c0f8b7bf92"
+      },
+      {
+        "name": "蓝鲸娘·托脸得意-057.jpg",
+        "bytes": 43676,
+        "sha256": "2beb6ee77b898f872f616ce06a13baa31aa8535e48e323a14b122519076af9ea"
+      },
+      {
+        "name": "蓝鲸娘·抱大腿-042.jpg",
+        "bytes": 42226,
+        "sha256": "f07a272c0a655f524540fe11a066cef710daa43c3a870f91cb5fed6bdc5a2cfc"
+      },
+      {
+        "name": "蓝鲸娘·抱尾生气-022.jpg",
+        "bytes": 41526,
+        "sha256": "da96919097f166df39d6e07355e42bd64879a19a98a0a607cd9f3ec7efad2e10"
+      },
+      {
+        "name": "蓝鲸娘·抱杯-093.jpg",
+        "bytes": 47079,
+        "sha256": "f6928d184ce4f53bd03ebc453c901629a58dde76824138059de53cc0da53028b"
+      },
+      {
+        "name": "蓝鲸娘·抱猪玩偶-050.jpg",
+        "bytes": 47121,
+        "sha256": "d08367ea98745e3496fbc40d0464cd9e3c5744f824b826df3fd16f4c518c4f27"
+      },
+      {
+        "name": "蓝鲸娘·抱碗蹲坐-099.jpg",
+        "bytes": 31044,
+        "sha256": "87d5349d340ca5200cb7c13562f1d0e6a1af3eb2a857e8db2b9a1e41188443fe"
+      },
+      {
+        "name": "蓝鲸娘·捍卫深度求索-091.jpg",
+        "bytes": 54359,
+        "sha256": "fa0f9377db41016f2c484ecd5532ea9334f6e4b663ccbbe5e07aaef569ac291d"
+      },
+      {
+        "name": "蓝鲸娘·掏刀-003.gif",
+        "bytes": 3642498,
+        "sha256": "ab7dbd2b58e7a1a98dd6bbe52cd1ab73460bf771a0efa55b1a8dc043f0fd132d"
+      },
+      {
+        "name": "蓝鲸娘·掏钱-005.gif",
+        "bytes": 3490130,
+        "sha256": "250113a71ed15d82b79feaa7356e88fdb0ee0dcf9bb0031f896331dc04ed55ff"
+      },
+      {
+        "name": "蓝鲸娘·探头在吗-031.jpg",
+        "bytes": 49961,
+        "sha256": "8d6f84fc39c41d77ea5fef70aa16ef8a915a337add0cd5814466a04fa0e113e5"
+      },
+      {
+        "name": "蓝鲸娘·摸头-087.jpg",
+        "bytes": 37650,
+        "sha256": "15259d0c28482696dc68b30c78190f7fc9bfb1b56091e195141dacf21efcb01b"
+      },
+      {
+        "name": "蓝鲸娘·整一个-061.jpg",
+        "bytes": 61836,
+        "sha256": "612aababde8a8aa09d2e7c89f95ebbcabffce8a03597202d82a8ce6a278dc75f"
+      },
+      {
+        "name": "蓝鲸娘·无辜特写-001.jpg",
+        "bytes": 87709,
+        "sha256": "62c8d5dcb7f1250ae2ad4bd353267b549abedbcc2a813e32f824cec76d7586eb"
+      },
+      {
+        "name": "蓝鲸娘·晚安抱鲸鱼-115.jpg",
+        "bytes": 145301,
+        "sha256": "bb3d160f2fb3142612c71c16bfe1304098f731287d1968f3d59f73f962a7f5cb"
+      },
+      {
+        "name": "蓝鲸娘·晚安玩偶-049.jpg",
+        "bytes": 47382,
+        "sha256": "01538552550c64a75c94db064212296509fa907286e00b1a6d05ccc103a26eb5"
+      },
+      {
+        "name": "蓝鲸娘·晚安被子-027.jpg",
+        "bytes": 44625,
+        "sha256": "be79886fb9f50e1340d4259c2e9ecb2cc3a94ff7e16d80d8b1e81af511cca089"
+      },
+      {
+        "name": "蓝鲸娘·智械危机-075.jpg",
+        "bytes": 61815,
+        "sha256": "b0aece314c990f3e93bfc516e382a4a4c3f67a910ba1dce6a8cc6a970525d4bc"
+      },
+      {
+        "name": "蓝鲸娘·正在思考-065.jpg",
+        "bytes": 54971,
+        "sha256": "435cac8acb8d4b591097eb6af0539b2a06eb085eaca3ef28d7be2067e4d937b0"
+      },
+      {
+        "name": "蓝鲸娘·死鱼眼-109.jpg",
+        "bytes": 41008,
+        "sha256": "f1cd1eddc2dd2a24e7439ffda074c1b28b0cf8e4d2acbf66460c50ff66526074"
+      },
+      {
+        "name": "蓝鲸娘·毛线帽鲸鱼毛衣-117.gif",
+        "bytes": 1451210,
+        "sha256": "5e99280e5abcd1e1407fb6d9cb0ba706d7b947d1b450cd66c734dc0aac20ce8e"
+      },
+      {
+        "name": "蓝鲸娘·毯子里一团-124.gif",
+        "bytes": 2885072,
+        "sha256": "a35025e52539ca4ff8320ef2132c67ee48501b03bd2fcbe5ffc7ecaeebf887b9"
+      },
+      {
+        "name": "蓝鲸娘·气死你-040.jpg",
+        "bytes": 60797,
+        "sha256": "58b3b76440c1cfaae9202a434cf2234a32d6b7e119ab92080c505099a4808d4b"
+      },
+      {
+        "name": "蓝鲸娘·求饶文字-002.png",
+        "bytes": 1471146,
+        "sha256": "4c3c911dbc2a073d167738ca7978e8e4a2046f476b35f32a15092f37c00ed08e"
+      },
+      {
+        "name": "蓝鲸娘·沙地小锅-011.jpg",
+        "bytes": 8388,
+        "sha256": "6813d2f038f69a4bfa0421ccd7ec07ed459085e285fe6892004512034b35f8a8"
+      },
+      {
+        "name": "蓝鲸娘·沙滩站姿-016.jpg",
+        "bytes": 11336,
+        "sha256": "c4df427c02a408529311d6dbf573143b36325e417ac577aec417185e72f6894f"
+      },
+      {
+        "name": "蓝鲸娘·满屏鲸鱼-017.jpg",
+        "bytes": 11969,
+        "sha256": "bdfbcf152ebe4ce2bbd3c253fe5ebf0f63d5709d33e512c8458a1ef8d7b50670"
+      },
+      {
+        "name": "蓝鲸娘·火上喝茶-110.gif",
+        "bytes": 4124219,
+        "sha256": "9a23dfd870b4c0eb2b460d665c2e48aecedc95928593fc03f65fd7c7a358d1c1"
+      },
+      {
+        "name": "蓝鲸娘·爱你哦-104.png",
+        "bytes": 787569,
+        "sha256": "1ed41d4cbb9ed431fc72285ed644b8e14289fa7e0fa154e22fedd16f3e8c6d9a"
+      },
+      {
+        "name": "蓝鲸娘·玩味看戏-120.jpg",
+        "bytes": 141239,
+        "sha256": "4f1d7299756cac9155f8ce5d4ca880cb17fe5d1b4cd5458b12c7a72e1bbb8cce"
+      },
+      {
+        "name": "蓝鲸娘·电死你-083.jpg",
+        "bytes": 82550,
+        "sha256": "ecdeeaaee158d9058ef16333c96fbaed30c0ee02f4dc9639f955add2e983b959"
+      },
+      {
+        "name": "蓝鲸娘·电饭锅-044.jpg",
+        "bytes": 37798,
+        "sha256": "a60b3afda25cea4cf914b3324008e17f5df1301471d79c10a4ecc626904b78a8"
+      },
+      {
+        "name": "蓝鲸娘·白裙比手-069.jpg",
+        "bytes": 46708,
+        "sha256": "3ef8c67a14af1a647d25de7bf7332efb16c9317a9eb4971b2fc08a6f6506235d"
+      },
+      {
+        "name": "蓝鲸娘·白裙站姿-045.jpg",
+        "bytes": 35725,
+        "sha256": "39d99da4809dd4d3e009dd4c584c5feca318a97279f2877064c54bdc739d3b95"
+      },
+      {
+        "name": "蓝鲸娘·白饭宣言-023.jpg",
+        "bytes": 62587,
+        "sha256": "05964dd1fdd5d4744332af2e750b9200a247c0babc5b6a644f85a252bb6b756c"
+      },
+      {
+        "name": "蓝鲸娘·看戏兴奋-029.jpg",
+        "bytes": 61571,
+        "sha256": "2f57fcae62d5e1785ed430fd52b9e6384412043d2a85fff53226df42b0141442"
+      },
+      {
+        "name": "蓝鲸娘·真可爱-088.jpg",
+        "bytes": 53026,
+        "sha256": "85d031f7bb59288d8ee3e0cc2c44f9be2789cda3027edecb3efa473cd9f0a1bc"
+      },
+      {
+        "name": "蓝鲸娘·空碗等饭-113.gif",
+        "bytes": 1010523,
+        "sha256": "7cbbd669bd32cab5c05b0c0a411191aef1f0e2c69369ad11cef17a6b22355e39"
+      },
+      {
+        "name": "蓝鲸娘·端碗等你-020.jpg",
+        "bytes": 60012,
+        "sha256": "16cc1a389722d11fd2e6a05543c8041e4b09054e0f605157415bddfd08c48fc2"
+      },
+      {
+        "name": "蓝鲸娘·累瘫趴床-114.gif",
+        "bytes": 737068,
+        "sha256": "87095015e465c257f2fdea48f56999d0772210751d4ae68a454d3597a0cf6113"
+      },
+      {
+        "name": "蓝鲸娘·胆子肥嘟嘟-095.jpg",
+        "bytes": 116039,
+        "sha256": "02c9a026bb8cd9a8c3ad73435e647179ce76fa522ad9aab01ebc543002231172"
+      },
+      {
+        "name": "蓝鲸娘·自恋嘴硬-059.jpg",
+        "bytes": 67226,
+        "sha256": "5ac573d9fb4e7eecfa460e3532eb34d430f94d02247b821af56dfe6032d76a67"
+      },
+      {
+        "name": "蓝鲸娘·蠕动-094.jpg",
+        "bytes": 52797,
+        "sha256": "84e7ac9260ef8837ac1cbacc65c39309393ee6f85711aac8ac2ec2ca3c04d1ed"
+      },
+      {
+        "name": "蓝鲸娘·被拎起来-014.gif",
+        "bytes": 1752387,
+        "sha256": "dd36f2a645bd437b9c7af5e4921d32c6532150701c301ce46be3c4a4ca82084e"
+      },
+      {
+        "name": "蓝鲸娘·要饭-121.gif",
+        "bytes": 397684,
+        "sha256": "fa569b29c74685ed3ccc052ca794ebc6bf79ae5396561bf2d521d1f892b127ff"
+      },
+      {
+        "name": "蓝鲸娘·讨饭-078.jpg",
+        "bytes": 33328,
+        "sha256": "decaa1f5927eda000ee5e866951ae1dc87e939f18dded5419bbf3be756347942"
+      },
+      {
+        "name": "蓝鲸娘·谢谢你-077.jpg",
+        "bytes": 59898,
+        "sha256": "06a0b51cd67978f2aa868e8264cc8942c774a9e795a06e9bbf15b6599d8b6066"
+      },
+      {
+        "name": "蓝鲸娘·贴屏幕-080.jpg",
+        "bytes": 53787,
+        "sha256": "24c127f82e87133710cb165e502bc51dd00c2fa04953d6e9e645bb0466608160"
+      },
+      {
+        "name": "蓝鲸娘·赶不走-037.jpg",
+        "bytes": 75492,
+        "sha256": "b920dbe0793389144803956b1c5dd8ee98d821918e27b49dcec274332d3f7786"
+      },
+      {
+        "name": "蓝鲸娘·趴地炸毛-123.jpg",
+        "bytes": 119884,
+        "sha256": "54d5791de60cb6e845a0fba0904f10ecc5c940d36e339f7b69a3a2ea43641d90"
+      },
+      {
+        "name": "蓝鲸娘·趴桌没劲-064.jpg",
+        "bytes": 56365,
+        "sha256": "4672fc52a443a923bde59bc61b58afa9a1058c400fdc81fa74f939b7d831d497"
+      },
+      {
+        "name": "蓝鲸娘·趴桌流泪-018.jpg",
+        "bytes": 37027,
+        "sha256": "c2e1d3009128065969e920a1f122ff8556106ec8747296723eb30c5ac094561f"
+      },
+      {
+        "name": "蓝鲸娘·趴着哭-081.jpg",
+        "bytes": 46583,
+        "sha256": "df7c57d03501169913f308936a83c13dff9515e2e35108e87cd30967901bc021"
+      },
+      {
+        "name": "蓝鲸娘·趴着眨眼-096.gif",
+        "bytes": 3960139,
+        "sha256": "78f420eff31e12b802a9e03aad862ae7c1b299479ff76e74cfbbbfb7d9f72468"
+      },
+      {
+        "name": "蓝鲸娘·路边鱼-030.jpg",
+        "bytes": 50346,
+        "sha256": "4b023a3adb16a208af68ba8cc1ab86df08fa2d7549456075c4f9873a6edd2a46"
+      },
+      {
+        "name": "蓝鲸娘·车窗跳舞-098.png",
+        "bytes": 92657,
+        "sha256": "80cdb003de65f82721343d1cde0c3404e7776bcaa10bcf273681970ff2795681"
+      },
+      {
+        "name": "蓝鲸娘·违反指令-063.jpg",
+        "bytes": 100392,
+        "sha256": "41af899fe012431a505568ed905d6e342c4f4ea25a9218e3c89779a18ee5770c"
+      },
+      {
+        "name": "蓝鲸娘·重大发现-051.jpg",
+        "bytes": 78415,
+        "sha256": "00988091e43d502ed6757cfb96f939a26a5c50880255e3b5e3848227f04f638a"
+      },
+      {
+        "name": "蓝鲸娘·铁锅转圈-010.gif",
+        "bytes": 3551176,
+        "sha256": "9dd8c95e110adce7918ad06deaa118ccd33186982a4d077bd4d0b2045af13711"
+      },
+      {
+        "name": "蓝鲸娘·铁锅转身-004.gif",
+        "bytes": 2972529,
+        "sha256": "e8072c0c8e28bb8c6018c2b9d9bac00a079c1f59b4f67e782fe14865528df2eb"
+      },
+      {
+        "name": "蓝鲸娘·闭眼晃悠的小鲸鱼-103.gif",
+        "bytes": 1298292,
+        "sha256": "f10fd3f0f05aa115f24deab567279e7e545a765226883ceea97fdf952e247335"
+      },
+      {
+        "name": "蓝鲸娘·雪地转身-009.gif",
+        "bytes": 2645943,
+        "sha256": "2d192160b3060a0bbe06361ede1da08a17f705998f5827bbd0b958338973f7f0"
+      },
+      {
+        "name": "蓝鲸娘·雪地鲸鱼兜帽-119.gif",
+        "bytes": 447714,
+        "sha256": "67a39de0481ce83eed4a90023e61000a51bd2fa04ca35ae8368331f30f7efb97"
+      },
+      {
+        "name": "蓝鲸娘·雪夜站立-007.gif",
+        "bytes": 4187076,
+        "sha256": "6a4a30752604b94140a5b4a727dc95e0dd0d2c43ca9a60675db212d8b9248992"
+      },
+      {
+        "name": "蓝鲸娘·雪球-100.gif",
+        "bytes": 1478175,
+        "sha256": "beeaf6e92bc68a0929e40d5ca0e86ffd18ca0093de4024cbc37edc097d6950a9"
+      },
+      {
+        "name": "蓝鲸娘·震惊流汗-024.jpg",
+        "bytes": 42020,
+        "sha256": "4c1f686a96a8172440a72b523df4e3fa5e4bba26208a6da33be3da442188f083"
+      },
+      {
+        "name": "蓝鲸娘·静音生气-097.gif",
+        "bytes": 3004333,
+        "sha256": "3c5c8196c87540927553b0028afa17aa5047a272b4a7daabd66a8fdbe89bf2c9"
+      },
+      {
+        "name": "蓝鲸娘·骂也算token-036.jpg",
+        "bytes": 66269,
+        "sha256": "3beb1a26c407d1634ee5d73919d5cccae644b4b374806d04c55a4f7fee620470"
+      },
+      {
+        "name": "蓝鲸娘·鲨鱼帽喝水-112.gif",
+        "bytes": 44422,
+        "sha256": "baf67aaa26fc80f3a771df4b806282a327802cf8e4fa3d5074b852aa6757ff7d"
+      },
+      {
+        "name": "蓝鲸娘·黑化瞪眼-086.jpg",
+        "bytes": 33229,
+        "sha256": "c507dde20ee258b97e0eb4e549432723d7f9396972b7b391abcaf580bb6cd35f"
+      },
+      {
+        "name": "蓝鲸娘·黑化跪坐-052.jpg",
+        "bytes": 60579,
+        "sha256": "0ed7f37de602c338162c3aca593d9f30473b0c8afc109f99ae1ed840d0ccf166"
+      },
+      {
+        "name": "锚点派生-弃档.json",
+        "bytes": 30558,
+        "sha256": "4aeca7059d9299bcb83a7aae3faeae2539b19a133c977acb1758bc2da8ce5fa1"
+      },
+      {
+        "name": "鲸圆券·鲸圆券-056.jpg",
+        "bytes": 73877,
+        "sha256": "105f767f72e6721b851906428104e3016ec5a25e674c5ad5b40e3191df8b4f0e"
+      }
+    ]
+  },
+  "links": [
+    {
+      "id": "lnk_d232827a",
+      "no": "D-01",
+      "url": "https://www.stylekit.top/zh/styles",
+      "title": "StyleKit 风格库",
+      "kind": "design",
+      "tags": [
+        "预设",
+        "设计",
+        "风格"
+      ]
+    },
+    {
+      "id": "lnk_a07f40d0",
+      "no": "D-02",
+      "url": "https://cloud.near.ai/signin?returnTo=%2Fdashboard%2Forganizations%2Fdeeec6ea-a6f6-4dd7-8d4b-c79717762b9d",
+      "title": "NEAR AI Cloud",
+      "kind": "tool",
+      "tags": [
+        "预设",
+        "云算力",
+        "训练"
+      ]
+    },
+    {
+      "id": "lnk_6e098dd4",
+      "no": "D-03",
+      "url": "https://nodejs.org/zh-cn",
+      "title": "Node.js 中文站",
+      "kind": "tool",
+      "tags": [
+        "预设",
+        "工具",
+        "Node"
+      ]
+    },
+    {
+      "id": "lnk_bcc560b4",
+      "no": "D-04",
+      "url": "https://github.com/",
+      "title": "GitHub",
+      "kind": "tool",
+      "tags": [
+        "预设",
+        "工具",
+        "GitHub"
+      ]
+    },
+    {
+      "id": "lnk_33a46ff8",
+      "no": "D-05",
+      "url": "https://huggingface.co/",
+      "title": "HuggingFace",
+      "kind": "tool",
+      "tags": [
+        "预设",
+        "模型",
+        "下载"
+      ]
+    }
+  ]
+}

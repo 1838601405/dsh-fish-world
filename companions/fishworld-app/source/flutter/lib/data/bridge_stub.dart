@@ -16,6 +16,7 @@ Future<Map<String, dynamic>?> bridgeModelConfigSave(
 /// 鱼的世界只读快照（GET /api/fish/snapshot）；非 Web 没有桥，交给打包快照回落。
 Future<Map<String, dynamic>?> bridgeFishSnapshot() async => null;
 
+
 //// QQ 单一状态机（GET /api/qq/state）；非 Web 没有桥。
 Future<Map<String, dynamic>?> bridgeQqState() async => null;
 
@@ -78,6 +79,21 @@ Future<Map<String, dynamic>?> bridgeQqForward(String id) async => null;
 
 Future<Map<String, dynamic>?> bridgeNotes() async => null;
 Future<Map<String, dynamic>?> bridgeNoteMove(String id, String folder) async =>
+    null;
+
+/// 对人的记录（Sherlock）；非 Web 没有桥。
+Future<Map<String, dynamic>?> bridgePersonRecords() async => null;
+Future<Map<String, dynamic>?> bridgePersonRecordsPost(
+        Map<String, Object?> body) async =>
+    null;
+
+/// QQ 空间（面板侧）；非 Web 没有桥。
+Future<Map<String, dynamic>?> bridgeQzoneStatus() async => null;
+Future<Map<String, dynamic>?> bridgeQzoneMsgList(
+        Map<String, Object?> body) async =>
+    null;
+Future<Map<String, dynamic>?> bridgeQqProfile(String uin) async => null;
+Future<Map<String, dynamic>?> bridgeQzoneAct(Map<String, Object?> body) async =>
     null;
 
 Future<bool> bridgeHealth() async => false;

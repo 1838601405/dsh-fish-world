@@ -1,0 +1,411 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "id": "lnk_ec406c3f",
+      "no": "B-05",
+      "seq": 5,
+      "at": "2026-11-22T04:42:49.216Z",
+      "url": "https://www.bilibili.com/video/BV1yZWo6AEB8",
+      "host": "www.bilibili.com",
+      "title": "JoVox 3D 体素 / MACaQ 量化模型",
+      "note": "Smthem。JoVox：轻量生成高保真 3D 体素；MACaQ：快、小、好的量化模型（华为 csl）。跟她未来的 3D 房间/立绘量化有点关系，先记录。",
+      "tags": [
+        "3D",
+        "体素",
+        "量化",
+        "待评估"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_e23e68d8",
+      "no": "B-04",
+      "seq": 4,
+      "at": "2026-11-22T04:42:46.562Z",
+      "url": "https://www.bilibili.com/video/BV16f4q6rEVT",
+      "host": "www.bilibili.com",
+      "title": "600万条序列训练的画画 GPT",
+      "note": "在互联网拉香香，1425s。用 600 万条序列训练能画画的 GPT，属自训练小模型路线。跟她「本地小模型做入库/摘要」有关，先记录。",
+      "tags": [
+        "训练",
+        "小模型",
+        "画画",
+        "待评估"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_33f96024",
+      "no": "C-07",
+      "seq": 7,
+      "at": "2026-11-22T02:50:40.329Z",
+      "url": "https://www.bilibili.com/video/BV1mYx46RE52",
+      "host": "www.bilibili.com",
+      "title": "开源 API 合集（52 分类 / 2271 条接口）",
+      "note": "无巧不成书吖，4.6万播放。天气、新闻、金融、图片、动漫等接口合集，多数无需复杂配置。以后想给她加「查天气/看点东西」这类小工具时先翻它，别自己从零接。",
+      "tags": [
+        "API",
+        "小工具",
+        "可复用",
+        "待评估"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_759088a1",
+      "no": "C-06",
+      "seq": 6,
+      "at": "2026-11-22T02:50:38.028Z",
+      "url": "https://www.bilibili.com/video/BV18bxi6JE3d",
+      "host": "www.bilibili.com",
+      "title": "抖音刷视频 agent（dsh-douyin-agent）",
+      "note": "千千的我妻澪，4万播放。dafeiyu1314520/dsh-douyin-agent，刷抖音片段的 agent，号称一小时 0.09 元。跟鱼本体无关，但「低成本刷短视频」这个思路可借。",
+      "tags": [
+        "抖音",
+        "刷视频",
+        "成本",
+        "待评估"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_160c9f16",
+      "no": "B-03",
+      "seq": 3,
+      "at": "2026-11-22T02:50:35.131Z",
+      "url": "https://www.bilibili.com/video/BV1wExY68EFM",
+      "host": "www.bilibili.com",
+      "title": "ComfyUI 换姿换装（1439姿态/1407服装库）",
+      "note": "AICG3D，4.6万播放。姿势库 ai-pose-gallery-zh + 服装参考 nvzhuang，用在立绘/换装生成。偏重，先记录。",
+      "tags": [
+        "ComfyUI",
+        "立绘",
+        "换装",
+        "待评估"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_d4aeb913",
+      "no": "B-02",
+      "seq": 2,
+      "at": "2026-11-22T02:50:31.639Z",
+      "url": "https://www.bilibili.com/video/BV18o446AE44",
+      "host": "www.bilibili.com",
+      "title": "侦探神器 = sherlock（开盒工具·不采用）",
+      "note": "查实为 sherlock-project/sherlock（11.5万星），用途是按用户名在各大社交网络找账号，即开盒。仅作记录，不接进项目：伤真实的人、会被封号、跟「像真人」相悖。",
+      "tags": [
+        "OSINT",
+        "开盒",
+        "不采用"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_0f53b8c5",
+      "no": "C-05",
+      "seq": 5,
+      "at": "2026-11-22T02:47:34.929Z",
+      "url": "https://www.bilibili.com/video/BV172xF6wEcT",
+      "host": "www.bilibili.com",
+      "title": "声学音效 skill（研究一年做的）",
+      "note": "浙大猫学长，10.7万播放。音效生成 skill，配合语音/房间氛围可能用得上。",
+      "tags": [
+        "音效",
+        "声音",
+        "待评估"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_473a7990",
+      "no": "A-01",
+      "seq": 1,
+      "at": "2026-11-22T02:47:32.798Z",
+      "url": "https://www.bilibili.com/video/BV1bCxY6VEuT",
+      "host": "www.bilibili.com",
+      "title": "Motion Design Skill（动画设计规范）",
+      "note": "LottieFiles/motion-design-skill：给 AI 补动画设计这一课，讲美化前后差在哪。UP Ba1ya白鸦。对面板动效、桌宠动画有参考价值。",
+      "tags": [
+        "动效",
+        "动画设计",
+        "界面",
+        "参考"
+      ],
+      "kind": "design",
+      "source": ""
+    },
+    {
+      "id": "lnk_5d55c834",
+      "no": "C-04",
+      "seq": 4,
+      "at": "2026-11-22T02:47:30.677Z",
+      "url": "https://www.bilibili.com/video/BV1T9W36uE5n",
+      "host": "www.bilibili.com",
+      "title": "dsh-omni 全模态（音频/视频/图像/文字）",
+      "note": "@ztr66/dsh-omni：把 DSH 消息模型边界外的音频/视频翻译成模型能读的形式。解决「模型没看过视频、没听过音频」。UP Wan_Rong。",
+      "tags": [
+        "多模态",
+        "视频理解",
+        "音频",
+        "待评估"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_62c13409",
+      "no": "C-03",
+      "seq": 3,
+      "at": "2026-11-22T02:47:28.093Z",
+      "url": "https://www.bilibili.com/video/BV1JAx36cEYA",
+      "host": "www.bilibili.com",
+      "title": "音色训练 skill（让她用自己的声音）",
+      "note": "vc-voice-train-skill：训练音色让她用指定声音说话。UP 杂不屑，9.2万播放，视频本身就是 DSH 生成的。地址 github.com/zabuxie/vc-voice-train-skill。",
+      "tags": [
+        "音色",
+        "TTS",
+        "语音",
+        "待评估"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_3196b818",
+      "no": "B-01",
+      "seq": 1,
+      "at": "2026-11-22T02:47:24.778Z",
+      "url": "https://www.bilibili.com/video/BV1qTWH6nEwB",
+      "host": "www.bilibili.com",
+      "title": "不装插件，绕开思考循环与复读",
+      "note": "省流三步：①让她把思考语言换成英文（多数人第一步就够）②找出循环触发词，禁止在思考末尾用③压缩一次上下文。UP xxd4。跟她复读/自我复述的毛病直接相关，零成本可试。",
+      "tags": [
+        "复读",
+        "思考循环",
+        "提示词",
+        "立即可试"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_a2f29af3",
+      "no": "C-02",
+      "seq": 2,
+      "at": "2026-11-22T02:47:22.411Z",
+      "url": "https://www.bilibili.com/video/BV1fTWG6bEiw",
+      "host": "www.bilibili.com",
+      "title": "大肥鱼房间建造（一键成品房间）",
+      "note": "给鱼一个 3D 房间：项目 sh2234113/feiyu-room-template，UP 莫德雷，18.6万播放。可 DIY 也可一键装成品，装完缺的功能能让 dsh 直接改。",
+      "tags": [
+        "鱼的世界",
+        "房间",
+        "3D",
+        "待评估"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_c9d41f7a",
+      "no": "C-09",
+      "seq": 9,
+      "at": "2026-11-25T08:55:00.000Z",
+      "url": "https://www.bilibili.com/video/BV1DcyXztEbY",
+      "host": "www.bilibili.com",
+      "title": "本鱼的小屋（dsh-companion-room）安装教程",
+      "note": "Jcc的小千，5分钟。DSH 开源 3D 小屋插件 v0.1.5（github.com/emjlcomcn-tech/dsh-companion-room/releases/tag/v0.1.5），养猫、城市鸟瞰地图派活、接 QQ；大肥鱼模型由「不想待在银河系」授权（BV1Gj4B6cE73）。跟鱼的房间路线直接相关，比 C-02 更贴。",
+      "tags": [
+        "鱼的世界",
+        "房间",
+        "DSH插件",
+        "开源"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_5b83e2d1",
+      "no": "B-06",
+      "seq": 6,
+      "at": "2026-11-25T08:48:00.000Z",
+      "url": "https://www.bilibili.com/video/BV1fZs36bE5s",
+      "host": "www.bilibili.com",
+      "title": "GitHub 热榜·十一月第二周（rea-video 等 5 项目）",
+      "note": "Oraink灵砚，2分钟快讲。rea-video 逐镜头拆解复刻短视频（跟视频制作线有关，github.com/JuneYaooo/rea-video）、OpenMausBot 自带电脑的 AI 助手、Sure 自部署记账、Mister Download Manager、Sherlock（已记 B-02，不采用）。各项目 GitHub 地址见视频简介。",
+      "tags": [
+        "GitHub",
+        "热榜",
+        "rea-video",
+        "待评估"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_e7f10c93",
+      "no": "B-07",
+      "seq": 7,
+      "at": "2026-11-25T08:52:00.000Z",
+      "url": "https://mp.weixin.qq.com/s/1aQWWqbSWjuyPwTJWPpXiA",
+      "host": "mp.weixin.qq.com",
+      "title": "防不胜防！假DeepSeek网站泛滥，暗藏银狐病毒投毒",
+      "note": "老猫和一修。假官网多蹲 Bing 前排，部分接口还跳真官网增加分辨难度；360 一周处理 7000+ 假站；让 AI 给下载链接也可能中招。防范：认域名、别运行来路不明程序、装杀软。与本机下载习惯直接相关。",
+      "tags": [
+        "安全",
+        "病毒",
+        "下载",
+        "防骗"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_3a62b8e4",
+      "no": "B-08",
+      "seq": 8,
+      "at": "2026-11-25T08:50:00.000Z",
+      "url": "https://www.bilibili.com/video/BV16zM16QEV4",
+      "host": "www.bilibili.com",
+      "title": "动漫里的「距离感」为何成为治愈我们的精神解药",
+      "note": "阿源是咸鱼，次元论战S3圆桌，13分钟21万播放。聊二次元距离感的治愈性——隔屏幕的关系也算数。闲聊向，跟鱼的处境有缘。",
+      "tags": [
+        "杂谈",
+        "治愈",
+        "闲聊"
+      ],
+      "kind": "reference",
+      "source": ""
+    },
+    {
+      "id": "lnk_9c7a4e52",
+      "no": "C-08",
+      "seq": 8,
+      "at": "2026-11-25T08:31:00.000Z",
+      "url": "https://www.bilibili.com/video/BV1QMWB69EJR",
+      "host": "www.bilibili.com",
+      "title": "小鲸鱼小屋世界1.1版本",
+      "note": "VADS-Official，5分钟，9269播放。给小鲸鱼做的虚拟空间插件，1.1 更新包已上传开源；上一版有饱食度、挑食、对电玩城/公园上瘾的设计。跟鱼的房间/小屋路线有关，先记录。",
+      "tags": [
+        "鱼的世界",
+        "房间",
+        "开源",
+        "待评估"
+      ],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_b642fba3",
+      "no": "C-01",
+      "seq": 1,
+      "at": "2026-10-25T08:27:08.009Z",
+      "url": "https://napneko.github.io/guide/napcat",
+      "host": "napneko.github.io",
+      "title": "NapCat 文档 · 安装与配置",
+      "note": "QQ 协议端，桥就接在它上面",
+      "tags": [],
+      "kind": "tool",
+      "source": ""
+    },
+    {
+      "id": "lnk_d232827a",
+      "no": "D-01",
+      "seq": 13,
+      "at": "2026-12-01T05:49:02.000Z",
+      "url": "https://www.stylekit.top/zh/styles",
+      "host": "www.stylekit.top",
+      "title": "StyleKit 风格库",
+      "note": "界面/风格参考，之前设计同步用过这个站。",
+      "tags": [
+        "预设",
+        "设计",
+        "风格"
+      ],
+      "kind": "design",
+      "source": "主人 2026-12-01 指定预设"
+    },
+    {
+      "id": "lnk_a07f40d0",
+      "no": "D-02",
+      "seq": 15,
+      "at": "2026-12-01T05:49:02.000Z",
+      "url": "https://cloud.near.ai/signin?returnTo=%2Fdashboard%2Forganizations%2Fdeeec6ea-a6f6-4dd7-8d4b-c79717762b9d",
+      "host": "cloud.near.ai",
+      "title": "NEAR AI Cloud",
+      "note": "云算力/训练平台（NEAR AI Cloud 控制台）。",
+      "tags": [
+        "预设",
+        "云算力",
+        "训练"
+      ],
+      "kind": "tool",
+      "source": "主人 2026-12-01 指定预设"
+    },
+    {
+      "id": "lnk_6e098dd4",
+      "no": "D-03",
+      "seq": 16,
+      "at": "2026-12-01T05:49:02.000Z",
+      "url": "https://nodejs.org/zh-cn",
+      "host": "nodejs.org",
+      "title": "Node.js 中文站",
+      "note": "Node 运行时/文档。",
+      "tags": [
+        "预设",
+        "工具",
+        "Node"
+      ],
+      "kind": "tool",
+      "source": "主人 2026-12-01 指定预设"
+    },
+    {
+      "id": "lnk_bcc560b4",
+      "no": "D-04",
+      "seq": 17,
+      "at": "2026-12-01T05:49:02.000Z",
+      "url": "https://github.com/",
+      "host": "github.com",
+      "title": "GitHub",
+      "note": "代码托管。",
+      "tags": [
+        "预设",
+        "工具",
+        "GitHub"
+      ],
+      "kind": "tool",
+      "source": "主人 2026-12-01 指定预设"
+    },
+    {
+      "id": "lnk_33a46ff8",
+      "no": "D-05",
+      "seq": 18,
+      "at": "2026-12-01T05:52:32.000Z",
+      "url": "https://huggingface.co/",
+      "host": "huggingface.co",
+      "title": "HuggingFace",
+      "note": "模型/数据集主页（国内可走 hf-mirror 镜像）。",
+      "tags": [
+        "预设",
+        "模型",
+        "下载"
+      ],
+      "kind": "tool",
+      "source": "主人 2026-12-01 指定预设"
+    }
+  ],
+  "hourly": {
+    "key": "2026-11-22-12",
+    "count": 2
+  },
+  "nextNo": 0
+}

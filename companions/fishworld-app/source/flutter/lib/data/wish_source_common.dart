@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/whale_tokens.dart';
 
 import 'wish_source.dart' as impl;
 
@@ -16,7 +17,7 @@ class WishThumb extends StatelessWidget {
   }
   Widget _ph(ColorScheme scheme, String file) => Container(
         color: scheme.onSurface.withValues(alpha: .06),
-        child: Icon(Icons.image_not_supported_outlined, size: 18, color: scheme.onSurfaceVariant),
+        child: Icon(Icons.image_not_supported_outlined, size: WhaleTokens.iconMd, color: scheme.onSurfaceVariant),
       );
 }
 

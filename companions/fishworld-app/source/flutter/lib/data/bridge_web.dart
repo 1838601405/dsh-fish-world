@@ -548,6 +548,83 @@ Future<Map<String, dynamic>?> bridgeNoteDelete(String id) async {
 Future<Map<String, dynamic>?> bridgeNoteMove(String id, String folder) async =>
     _postFirst('/dsh-fish-world/fishworld/notes/move', '${await _ensureBase()}/api/notes/move', {'id': id, 'folder': folder});
 
+/// 对人的记录（Sherlock）：读账本 + 依赖状态。
+/// 状态接口要先起一次 Python 探装没装，比一般 GET 慢，给 15 秒（_getJson 只有 8 秒）。
+Future<Map<String, dynamic>?> bridgePersonRecords() async {
+  try {
+    final req = html.HttpRequest();
+    req.open('GET', '/dsh-fish-world/world/person-records');
+    final done = req.onLoad.first;
+    final fail = req.onError.first;
+    req.send();
+    await Future.any([done, fail]).timeout(const Duration(seconds: 15));
+    if (req.status != 200) {
+      // 后端给的 error 原文带出来（比如「对人的记录未接入」），别只剩 HTTP 500。
+      try {
+        final parsed = jsonDecode(req.responseText ?? '');
+        if (parsed is Map && (parsed['error'] ?? '').toString().isNotEmpty) {
+          return {'ok': false, 'error': parsed['error'].toString()};
+        }
+      } catch (_) {}
+      return {'ok': false, 'error': 'HTTP ${req.status}'};
+    }
+    final j = jsonDecode(req.responseText ?? '{}');
+    return j is Map<String, dynamic> ? j : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/// 对人的记录动作：query 查一个人并落账 / note 改备注 / remove 删一条。
+/// query 是真 Python 打几百个站点：后端给的上限是 timeoutSec+30 秒（最多 150 秒），
+/// 这里要盖过它（170 秒）——前端先超时断了，查询其实还在跑，主人会以为失败了。
+Future<Map<String, dynamic>?> bridgePersonRecordsPost(
+    Map<String, Object?> body) async {
+  final slow = body['action'] == 'query';
+  try {
+    final req = html.HttpRequest();
+    req.open('POST', '/dsh-fish-world/world/person-records');
+    req.setRequestHeader('content-type', 'application/json');
+    final done = req.onLoad.first;
+    final fail = req.onError.first;
+    req.send(jsonEncode(body));
+    await Future.any([done, fail])
+        .timeout(Duration(seconds: slow ? 170 : 10));
+    if (req.status != 200) {
+      try {
+        final parsed = jsonDecode(req.responseText ?? '');
+        if (parsed is Map && (parsed['error'] ?? '').toString().isNotEmpty) {
+          return {'ok': false, 'error': parsed['error'].toString()};
+        }
+      } catch (_) {}
+      return {'ok': false, 'error': 'HTTP ${req.status}'};
+    }
+    final j = jsonDecode(req.responseText ?? '{}');
+    return j is Map<String, dynamic> ? j : null;
+  } catch (e) {
+    // 超时与断连都落到这里：给一句人话，别抛到界面变成红屏。
+    return {
+      'ok': false,
+      'error': slow ? '查询超时或没连上主程序（后端上限 170 秒）' : '没连上主程序',
+    };
+  }
+}
+
+/// QQ 空间（面板侧）：状态只读 GET；按人翻说说 / 资料卡 / 点赞评论走 POST。
+/// 都是秒级往返，8 秒超时够用（_getJson / _postJson 的默认值）。
+Future<Map<String, dynamic>?> bridgeQzoneStatus() async =>
+    _getJson('/dsh-fish-world/qzone/status');
+
+Future<Map<String, dynamic>?> bridgeQzoneMsgList(
+        Map<String, Object?> body) async =>
+    _postJson('/dsh-fish-world/qzone/msg-list', body);
+
+Future<Map<String, dynamic>?> bridgeQqProfile(String uin) async =>
+    _postJson('/dsh-fish-world/qq/profile', {'uin': uin});
+
+Future<Map<String, dynamic>?> bridgeQzoneAct(Map<String, Object?> body) async =>
+    _postJson('/dsh-fish-world/qzone/act', body);
+
 /// 探测本机桥是否可用：拿不到就说明是本地预览（无 DSH 宿主）。
 Future<bool> bridgeHealth() async {
   // 判据：任一鱼世界接口能通就不算本地预览。

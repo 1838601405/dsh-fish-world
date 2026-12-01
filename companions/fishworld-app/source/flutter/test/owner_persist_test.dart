@@ -13,7 +13,7 @@ import 'package:whale_girl/data/qq_gateway_io.dart';
 // （既有约定，见 profile_desktop_test.dart 顶部）。这里判「接线在不在」
 // 加上真实读写，一样能真红。
 void main() {
-  final profileSrc = File('lib/fish/fish_profile.dart').readAsStringSync();
+  final profileSrc = File('lib/features/fish_profile.dart').readAsStringSync();
   final gwSrc = File('lib/data/qq_gateway_io.dart').readAsStringSync();
 
   group('① 冷启动不再闪空的主人 QQ', () {
@@ -25,7 +25,9 @@ void main() {
 
     test('状态未知时不画主人卡，画骨架且不进任何分支', () {
       expect(profileSrc.contains('if (_desktop == null) {'), isTrue);
-      expect(profileSrc.contains("id: 'pf-owner-wait'"), isTrue,
+      // ★ 2026-11-27 第 5 段 #19 重做后没有 FishCard 了：原判据 `id: 'pf-owner-wait'`
+      //   （FishCard 的 id）换成等价的 KeyedSubtree key —— 判据跟结构走，注释说明。
+      expect(profileSrc.contains("ValueKey('pf-owner-wait')"), isTrue,
           reason: '未知态要有独立骨架卡，不能借用面板分支的主人卡');
       expect(profileSrc.contains('正在读本机配置…'), isTrue);
       // 骨架必须早于 final desktop = _desktop! 之前返回

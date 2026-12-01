@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/pages.dart';
-import 'package:whale_girl/fish/fish_collections.dart';
-import 'package:whale_girl/fish/fish_diary.dart';
-import 'package:whale_girl/fish/fish_growth.dart';
-import 'package:whale_girl/fish/fish_memory.dart';
-import 'package:whale_girl/fish/fish_overview.dart';
-import 'package:whale_girl/fish/fish_profile.dart';
-import 'package:whale_girl/fish/fish_qq.dart';
-import 'package:whale_girl/fish/fish_status.dart';
-import 'package:whale_girl/fish/fish_wishes.dart';
+import 'package:whale_girl/ui/pages.dart';
+import 'package:whale_girl/features/fish_collections.dart';
+import 'package:whale_girl/features/fish_diary.dart';
+import 'package:whale_girl/features/fish_growth.dart';
+import 'package:whale_girl/features/fish_memory.dart';
+import 'package:whale_girl/features/fish_overview.dart';
+import 'package:whale_girl/features/fish_profile.dart';
+import 'package:whale_girl/features/qq/fish_qq.dart';
+import 'package:whale_girl/features/fish_status.dart';
+import 'package:whale_girl/features/fish_wishes.dart';
 
 void main() {
   final pages = <String, Widget>{

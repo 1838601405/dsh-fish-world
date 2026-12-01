@@ -1,12 +1,12 @@
 // 窄屏（390×844）卡片不溢出回归：日记/请求/成长/记忆/收藏/QQ 各泵一次，有溢出即 takeException 非空。
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/fish/fish_collections.dart';
-import 'package:whale_girl/fish/fish_diary.dart';
-import 'package:whale_girl/fish/fish_growth.dart';
-import 'package:whale_girl/fish/fish_memory.dart';
-import 'package:whale_girl/fish/fish_qq.dart';
-import 'package:whale_girl/fish/fish_wishes.dart';
+import 'package:whale_girl/features/fish_collections.dart';
+import 'package:whale_girl/features/fish_diary.dart';
+import 'package:whale_girl/features/fish_growth.dart';
+import 'package:whale_girl/features/fish_memory.dart';
+import 'package:whale_girl/features/qq/fish_qq.dart';
+import 'package:whale_girl/features/fish_wishes.dart';
 
 void main() {
   final pages = <String, Widget>{

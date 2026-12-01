@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/fish/fish_common.dart';
+import 'package:whale_girl/features/fish_common.dart';
 
 // 用**真实快照里的人设正文**验摘要：不是自造样例，是用户实际看到的那份。
 void main() {

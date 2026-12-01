@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'test_support.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,7 +41,7 @@ void main() {
 
   group('源码接线', () {
     final gw = File('lib/data/qq_gateway_io.dart').readAsStringSync();
-    final qq = File('lib/fish/fish_qq.dart').readAsStringSync();
+    final qq = readQqModule();
 
     test('网关读 source 并透出 heartbeatSource', () {
       expect(gw.contains('_heartbeatFile()'), isTrue,

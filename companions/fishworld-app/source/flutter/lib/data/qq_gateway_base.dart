@@ -18,4 +18,9 @@ abstract class QqGateway {
   Future<Map<String, dynamic>?> undelivered();
   /// 手动补投：给 id 补一条，给 all=true 补全部。
   Future<Map<String, dynamic>?> redeliver({String? id, bool all = false});
+
+  /// ★ 2026-12-01 L22：桥配置里的「语音模型目录」。
+  ///   注意：应用自己的 qq_config.json 和桥的 qq-bridge-config.json 是**两份**，
+  ///   这个值只在桥那份里，所以单独开一个方法去读。
+  Future<String> asrModelDir() async => '';
 }

@@ -4,7 +4,7 @@
 //   c) 骨架屏在动（微光流动）、弹层遮罩是压暗（深 55% / 浅 28%）
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whale_girl/ui_motion.dart';
+import 'package:whale_girl/core/ui_motion.dart';
 
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: Center(child: child)));
 

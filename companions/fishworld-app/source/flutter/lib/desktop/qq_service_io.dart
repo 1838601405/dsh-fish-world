@@ -11,7 +11,7 @@ import 'people_store.dart';
 import 'qq_reply_rules.dart';
 import 'send_fence.dart';
 import 'sha256.dart';
-import '../version.dart';
+import '../core/version.dart';
 
 /// 桌面版独立收答：不依赖 DSH，只靠 OneBot WS(3001) + DeepSeek API。
 /// Web 端走 bridge，不加载本文件（见 qq_service_stub.dart）。

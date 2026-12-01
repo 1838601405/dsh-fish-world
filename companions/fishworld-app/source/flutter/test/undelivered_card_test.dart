@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'test_support.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,7 +47,7 @@ void main() {
     final io = File('lib/data/qq_gateway_io.dart').readAsStringSync();
     final web = File('lib/data/qq_gateway_web.dart').readAsStringSync();
     final base = File('lib/data/qq_gateway_base.dart').readAsStringSync();
-    final qq = File('lib/fish/fish_qq.dart').readAsStringSync();
+    final qq = readQqModule(); // 第 6 段 #20 拆分后要读整个模块（见 test_support.dart）
     final bridge = File('lib/data/bridge_web.dart').readAsStringSync();
 
     test('网关接口有 undelivered / redeliver', () {
