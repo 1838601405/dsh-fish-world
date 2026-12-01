@@ -263,3 +263,50 @@ test('标题抽取：取带线索那句，压到 40 字内，去标点', () => {
   const 长 = '记得要把' + '很长的内容'.repeat(20) + '做完'
   assert.ok(makeTitle(长).length <= 41)
 })
+
+// ── L37 触发词缺口（2026-12-01 真机验收发现）────────────────────
+// 根因：线索表漏了最常用的直接指令词（记一下/记下来/帮我记/记一笔），
+//       且 detectCandidate 与 makeTitle 各写一份会漂。现在共用 线索RE。
+import { 线索RE } from '../lib/gongdan.mjs'
+
+test('L37 触发词：直接指令词 5 正例全 PASS（仅靠指令词，不靠后文线索）', () => {
+  const 正例 = [
+    '记一下：把工单页验收掉',                       // 仅「记一下」，正文无其他线索
+    '记下来：周五前把鱼的世界打包发出去',            // 记下来 + 周五前
+    '帮我记：下周把插件推到 GitHub',                 // 帮我记 + 下周
+    '记一笔：买猫粮',                               // 记一笔，正文无线索
+    '记一下：把鱼的工单页验收掉，判据是能点开详情看到来源',
+  ]
+  for (const t of 正例) {
+    const r = detectCandidate({ text: t, chatType: 'private', trigger: 'message' })
+    assert.equal(r.ok, true, `该生成却没生成：「${t}」— ${r.reason}`)
+    assert.ok(r.title && r.title.length > 0, '标题不能空')
+  }
+})
+
+test('L37 触发词：3 反例不落（闲聊/感叹/无行动词）', () => {
+  for (const t of ['今天天气不错啊', '哈哈笑死我了', '你吃饭了吗']) {
+    const r = detectCandidate({ text: t, chatType: 'private', trigger: 'message' })
+    assert.equal(r.ok, false, `不该生成却生成了：「${t}」→ 标题「${r.title}」`)
+  }
+})
+
+test('L37 触发词：标题剥掉「记一下：」这类指令前缀', () => {
+  assert.equal(makeTitle('记一下：把工单页验收掉'), '把工单页验收掉')
+  assert.equal(makeTitle('帮我记：下周把插件推到 GitHub'), '下周把插件推到 GitHub')
+  assert.equal(makeTitle('记一笔：买猫粮'), '买猫粮')
+  // 不该误伤正文里的「记」
+  assert.ok(makeTitle('记得要交房租').includes('记得'))
+})
+
+test('L37 触发词：线索RE 是唯一真源（detectCandidate 与 makeTitle 共用）', () => {
+  assert.ok(线索RE instanceof RegExp)
+  for (const w of ['记一下', '记下来', '帮我记', '记一笔', '周五前', '下月', '周一']) {
+    assert.ok(线索RE.test(w), `线索RE 缺「${w}」`)
+  }
+})
+
+test('L37 触发词：群聊仍一律拒（加词没破群聊闸门）', () => {
+  const r = detectCandidate({ text: '记一下：把工单页验收掉', chatType: 'group', trigger: 'message' })
+  assert.equal(r.ok, false)
+})
