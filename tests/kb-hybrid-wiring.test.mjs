@@ -36,19 +36,27 @@ test('判据4：hybridRetrieval 关 → 每条的 score 就是线性加权（现
   }
 })
 
-test('开 hybridRetrieval → score 变成 RRF（不再等于线性加权）', async () => {
+test('开 hybridRetrieval → 走级联（带 route，score 是主路绝对/余弦，不再等于线性加权）', async () => {
   const { embedder, index } = await makeEmbedderAndIndex()
-  const off = await search('疯狂星期四', { items: ITEMS, index, embedder, config: { ...DEFAULTS, hybridRetrieval: false } })
-  const on = await search('疯狂星期四', { items: ITEMS, index, embedder, config: { ...DEFAULTS, hybridRetrieval: true, rrfK: 60 } })
-  // 至少有一条命中，两路都有分（lexical>0 且 vector>0），它的 score 该偏离线性
+  const on = await search('疯狂星期四', { items: ITEMS, index, embedder, config: { ...DEFAULTS, hybridRetrieval: true, hybridCoverageThreshold: 0.4 } })
+  assert.ok(on.hits.length > 0)
+  // 每条打上 route，且只能是 bm25 / vector
+  for (const h of on.hits) assert.ok(h.route === 'bm25' || h.route === 'vector', `route 非法：${h.route}`)
+  // 同一查询里 route 一致（门控是全查询级决定）
+  const routes = new Set(on.hits.map((h) => h.route))
+  assert.equal(routes.size, 1, '同一次查询的 route 应一致')
+  // score 不再是线性加权（关着时是 wL*lex+wV*vec）
   const wL = DEFAULTS.weightLexical
   const wV = DEFAULTS.weightVector
   const both = on.hits.find((h) => h.lexical > 0 && h.vector > 0)
-  assert.ok(both, '应有 lexical 和 vector 都命中的条目')
-  const linear = wL * both.lexical + wV * both.vector
-  assert.ok(Math.abs(both.score - linear) > 2e-3, `开着时 score 应是 RRF，不该还等于线性 ${linear.toFixed(4)}（实际 ${both.score}）`)
-  // RRF 分是若干 1/(k+rank) 之和，量级在 0.0x —— 不该等于线性 [0,1] 那条
-  assert.ok(off.hits.length > 0 && on.hits.length > 0)
+  if (both) assert.ok(Math.abs(both.score - (wL * both.lexical + wV * both.vector)) > 1e-3, '开着时不该还是线性分')
+})
+
+test('级联门控：字面覆盖高走 bm25、低走向量（用 coverage 直接验）', async () => {
+  // 直接验 route 决策：专名式查询覆盖高 → bm25；语义式覆盖低 → vector
+  const { coverage } = await import('../lib/hybrid-retrieval.mjs')
+  assert.ok(coverage('疯狂星期四', 'v我50 疯狂星期四') >= 0.4, '专名式该够覆盖阈值')
+  assert.ok(coverage('周四想整点便宜的吃的', 'v我50 疯狂星期四') < 0.4, '语义式该低于阈值')
 })
 
 test('开关关：同一查询两次结果逐字相同（确定性，无隐藏状态）', async () => {

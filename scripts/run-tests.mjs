@@ -23,10 +23,20 @@ const args = process.argv.slice(2)
 const KEEP = args.includes('--keep')
 const extra = args.includes('--') ? args.slice(args.indexOf('--') + 1) : []
 
-/** %TEMP% 顶层目录数（只用来看增量，不参与清理决定）。 */
+/**
+ * %TEMP% 里**测试自己的**顶层目录数（只看增量，不参与清理决定）。
+ *
+ * ★ 2026-12-01 复核第 4 点：原来数全部顶层目录，会被本机并发进程（`dsh-*`、`playwright-*`
+ *   等在 40 秒里增删的临时目录）污染 ⇒ 假红两次。改成只认**测试自己建的前缀**：
+ *   `dsh-fw-run-*`（脚本 run 根）/ `fw-*`（各测试 mkdtemp）/ `gd-*`（工单测试）。
+ *   这些之外的一律不算 —— 并发噪声进不来，真泄漏（含 run 根没删）照样抓得到。
+ */
+const OWN_TEMP_PREFIX = /^(dsh-fw-run-|fw-|gd-)/
 function tempTopDirs() {
-  try { return readdirSync(tmpdir(), { withFileTypes: true }).filter((d) => d.isDirectory()).length }
-  catch { return -1 }
+  try {
+    return readdirSync(tmpdir(), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && OWN_TEMP_PREFIX.test(d.name)).length
+  } catch { return -1 }
 }
 
 const before = tempTopDirs()
