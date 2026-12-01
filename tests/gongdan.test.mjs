@@ -188,6 +188,22 @@ test('四段渲染：目标/判据/来源/状态 都在，来源带原文一行'
   assert.ok(md.includes('私聊消息'))
 })
 
+test('四段之间必须有空行（Markdown 才分得开，别挤成一坨）', () => {
+  // ★ 2026-12-01 踩到：renderTicket 用 .filter(x=>x!=='') 把结构空行也删了，
+  //   四段挤在一起。这条钉住「每个 ## 小标题前后都有空行」。
+  const md = renderTicket({
+    title: 't', criteria: '- [ ] c',
+    source: { type: 'message', chatKey: 'private:1', messageId: 'm' },
+    status: '未开工', createdAt: '2026-12-01T00:00:00.000Z',
+  })
+  // 每个二级标题都要「前有空行」且「紧跟内容」（标题行后是空行再是内容）
+  for (const 段 of ['## 目标', '## 判据', '## 来源', '## 状态']) {
+    assert.ok(new RegExp(`\\n\\n${段}\\n\\n`).test(md), `${段} 前后都该有空行，实际没有`)
+  }
+  // 判据段能被标准正则抓出来（表示「标题 + 空行 + 内容 + 空行」）
+  assert.match(md, /## 判据\n\n[\s\S]+?\n\n## 来源/, '判据段结构不对（可能被挤成一行）')
+})
+
 test('落盘：<id>.md + index.json，两者一致；listTickets 读得回', () => {
   const root = 临时根()
   const r = maybeCreateTicket({
