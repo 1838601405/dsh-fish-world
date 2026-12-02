@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "id": "kb-gongdan", "text": "鱼的工单：从私聊或日记生成结构化工单，存到世界根 鱼的工单 目录，可在 app 里查看详情与来源。" },
+    { "id": "kb-longinput", "text": "长信息落盘：长文按阈值 1500 字落盘到 鱼的笔记/长文 目录，按路径读回原文。" },
+    { "id": "kb-gate", "text": "gate 闸门共 11 项：analyze、flutter test、fishuicheck、release-both 等全绿才算过。" },
+    { "id": "kb-notes", "text": "鱼的笔记：笔记与长文都存在世界根 鱼的笔记 目录下。" }
+  ]
+}

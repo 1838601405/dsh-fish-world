@@ -6,9 +6,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { detectCandidate, makeTitle, extractCriteria, checkPrivacy } from '../lib/gongdan.mjs'
 import { shouldArchive } from '../lib/long-input.mjs'
+import { buildBm25, bm25Scores } from '../lib/hybrid-retrieval.mjs'
 
 const DIR = join(import.meta.dirname, 'fixtures', 'fish-eval')
 const load = (f) => readFileSync(join(DIR, f), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l))
+const KB = (() => { try { return JSON.parse(readFileSync(join(DIR, 'kb.json'), 'utf8')).items || [] } catch { return [] } })()
+const idxKB = buildBm25(KB, { getText: (it) => [it.title, it.text, it.name, it.meaning].filter(Boolean).join(' ') })
 
 function pureOk(c) {
   const inp = String(c.input || '')
@@ -24,7 +27,9 @@ function pureOk(c) {
   if (c.area === '长文落盘') return shouldArchive(inp, { enabled: true, threshold: 1500 }) === e.archive
   if (c.area === '隐私') return ((checkPrivacy(inp) && checkPrivacy(inp).ok === false)) === e.blocked
   if (c.area === '群聊边界') return detectCandidate({ text: inp, chatType: 'group', trigger: 'message' }).ok === false
-  return null // 召回/拒答：跳过
+  if (c.area === '召回') return (bm25Scores(idxKB, inp).size > 0) === e.hit
+  if (c.area === '拒答') return (bm25Scores(idxKB, inp).size > 0 ? '答' : '不知道') === e.answer
+  return null // 未知领域：跳过
 }
 
 for (const [name, file] of [['开发集', 'cases.jsonl'], ['留出集', 'holdout.jsonl']]) {
