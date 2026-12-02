@@ -1,4 +1,4 @@
-// 桥配置写序 · 集成测试（2026-12-02 工单 B：先校验会话、后写桥配置，失败不写/回滚）
+﻿// 桥配置写序 · 集成测试（2026-12-02 工单 B：先校验会话、后写桥配置，失败不写/回滚）
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, readFileSync, statSync, rmSync } from 'node:fs'
@@ -56,7 +56,7 @@ test('判据1：POST 不存在的 session → ok:false 且桥配置原封不动�
   const before = readFileSync(p, 'utf8')
   const route = makeRoute(home)
   const res = fakeRes()
-  await route.handler(fakeReq({ ownerSession: 'dead-session' }), res)
+  await route.handler(fakeReq({ ownerSession: 'dead-session', confirm: 'fish-profile' }), res)
   assert.equal(res.json().ok, false)
   assert.match(res.json().error, /已经不存在/)
   assert.equal(readFileSync(p, 'utf8'), before, '桥配置内容被改坏了！')
@@ -69,7 +69,7 @@ test('判据2：POST 存在的 session → ok:true 且桥配置同步变、回�
   writeFileSync(p, JSON.stringify(原配置), 'utf8')
   const route = makeRoute(home)
   const res = fakeRes()
-  await route.handler(fakeReq({ ownerSession: 'session-other' }), res)
+  await route.handler(fakeReq({ ownerSession: 'session-other', confirm: 'fish-profile' }), res)
   assert.equal(res.json().ok, true, JSON.stringify(res.json()))
   const back = JSON.parse(readFileSync(p, 'utf8'))
   assert.equal(back['私聊会话'], 'session-other')
@@ -83,7 +83,7 @@ test('判据3：桥配置坏 JSON → 拒绝写、原文件不损坏（setOwner 
   writeFileSync(p, '{坏 json', 'utf8')
   const route = makeRoute(home)
   const res = fakeRes()
-  await route.handler(fakeReq({ ownerSession: 'session-other' }), res)
+  await route.handler(fakeReq({ ownerSession: 'session-other', confirm: 'fish-profile' }), res)
   assert.equal(res.json().ok, false)
   assert.equal(readFileSync(p, 'utf8'), '{坏 json', '坏 JSON 原文件被动了')
 })
