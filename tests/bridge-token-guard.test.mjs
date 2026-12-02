@@ -35,7 +35,7 @@ function makeRoutes(home, token = '') {
     qq: { send: async () => ({ ok: true, sent: 1, failed: 0, dryRun: false }) },
     roles: { current: () => ({}), summary: () => ({ roles: [] }), list: () => [] },
     configStore: {
-      getConfig: () => ({ fish: {}, chat: {} }),
+      getConfig: () => ({ fish: {}, chat: {}, security: { localToken: token } }),
       configPath: join(home, 'fish-world-config.json'),
       saveConfig: (patch) => ({ ok: true, ...patch }),
     },
