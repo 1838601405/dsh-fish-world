@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict'
+﻿import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildRoutes } from '../lib/http.mjs'
 
@@ -232,14 +232,14 @@ test('fish profile route saves the owner binding through the bridge, and refuses
   const saved = response()
   await route.handler(request({
     method: 'POST', url: '/dsh-fish-world/fish/profile',
-    body: { ownerQQ: '10001000', ownerSession: 'session-yes' },
+    body: { ownerQQ: '10001000', ownerSession: 'session-yes', confirm: 'fish-profile' },
   }), saved)
   assert.equal(saved.json().ok, true)
   assert.deepEqual(setOwnerCalls[0], { privateQQ: '10001000', targetSession: 'session-yes' })
 
   for (const [body, pattern] of [
-    [{ ownerSession: 'session-dead' }, /已经不存在/],
-    [{ ownerQQ: 'abc' }, /数字 QQ 号/],
+    [{ ownerSession: 'session-dead', confirm: 'fish-profile' }, /已经不存在/],
+    [{ ownerQQ: 'abc', confirm: 'fish-profile' }, /数字 QQ 号/],
   ]) {
     const bad = response()
     await route.handler(request({ method: 'POST', url: '/dsh-fish-world/fish/profile', body }), bad)
