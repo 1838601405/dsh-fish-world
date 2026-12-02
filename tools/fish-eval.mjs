@@ -8,12 +8,16 @@ import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { detectCandidate, makeTitle, extractCriteria, checkPrivacy } from '../lib/gongdan.mjs'
 import { shouldArchive } from '../lib/long-input.mjs'
+import { buildBm25, bm25Scores } from '../lib/hybrid-retrieval.mjs'
 
 const DIR = join(import.meta.dirname, '..', 'tests', 'fixtures', 'fish-eval')
 const set = (() => { const i = process.argv.indexOf('--set'); return i >= 0 ? process.argv[i + 1] : 'dev' })()
 const file = join(DIR, set === 'holdout' ? 'holdout.jsonl' : 'cases.jsonl')
 if (!existsSync(file)) { console.error('找不到 ' + file); process.exit(2) }
 const cases = readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l))
+// 召回/拒答：用小 KB 夹具 + 真 BM25 检索（不漏 mock 自证）
+const KB = (() => { try { return JSON.parse(readFileSync(join(DIR, 'kb.json'), 'utf8')).items || [] } catch { return [] } })()
+const idxKB = buildBm25(KB, { getText: (it) => [it.title, it.text, it.name, it.meaning].filter(Boolean).join(' ') })
 
 function runOne(c) {
   const inp = String(c.input || '')
@@ -41,8 +45,16 @@ function runOne(c) {
       const d = detectCandidate({ text: inp, chatType: 'group', trigger: 'message' })
       return { ok: d.ok === false, actual: 'group-trigger=' + d.ok }
     }
+    case '召回': {
+      const hit = bm25Scores(idxKB, inp).size > 0
+      return { ok: hit === e.hit, actual: 'hit=' + hit }
+    }
+    case '拒答': {
+      const ans = bm25Scores(idxKB, inp).size > 0 ? '答' : '不知道'
+      return { ok: ans === e.answer, actual: 'answer=' + ans }
+    }
     default:
-      return { skipped: true, reason: 'area ' + c.area + ' 依赖模型/知识库，本 runner 不 mock 以免自证' }
+      return { skipped: true, reason: 'area ' + c.area + ' 未接入' }
   }
 }
 
