@@ -352,3 +352,11 @@ test('标题质量：群聊/隐私仍挡（加前缀剥离没破闸门）', () =
   assert.equal(maybeCreateTicket({ root, text: 真机文本, chatType: 'group', chatKey: 'group:9', messageId: 'm-g', trigger: 'message' }).ok, false)
   assert.equal(existsSync(join(root, TICKET_DIR)), false)
 })
+
+// ── 标题剥前缀：无分隔符也要剥（2026-12-02 工单 A）──────────────
+test('A makeTitle：记一下后无冒号也剥；句首才剥；原有带分隔符不变', () => {
+  assert.equal(makeTitle('记一下验收工单判据用上'), '验收工单判据用上')      // 判据1
+  assert.equal(makeTitle('记一下：把鱼的工单页验收掉，判据是能点开详情看到来源'), '把鱼的工单页验收掉') // 判据2
+  assert.equal(makeTitle('我要记一下账'), '我要记一下账')                     // 判据3 非句首不剥
+  assert.equal(makeTitle('记一下这玩意'), '这玩意')                          // 判据3 允许
+})
