@@ -24,7 +24,7 @@ function makeInbox() {
     recentSent: () => [],
     bridgeConfig: () => ({}),
   }
-  const world = { status: () => ({ worldPath: root }), listRelations: () => ({ owner: {} }) }
+  const world = { status: () => ({ worldPath: root }), listRelations: () => ({ owner: { qqId: '1' } }), chatTargets: () => [{ chatKey: 'private:1', enabled: true, sessionId: 's1' }] }
   const inbox = createQQInbox({ qq, world, deliver: async () => ({ ok: true }) })
   return { inbox, sent, root }
 }
