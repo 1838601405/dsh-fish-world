@@ -16,18 +16,14 @@ test('人设卡存在且能读到', { skip: exists ? false : '本机没有 defau
   assert.ok(text.includes('说话') || text.includes('说话的样子'), '人设卡内容异常')
 })
 
-test('不教催人：没有「话说一半先等、等不到就催」这类规则', { skip: exists ? false : '本机没有 default.md，跳过' }, () => {
-  const banned = ['催一下', '你说啊', '等不到就', '话说一半', '先等，等不到']
-  for (const phrase of banned) {
-    assert.ok(!text.includes(phrase), `人设卡里还残留「${phrase}」——这会教她催人`)
-  }
+test('催人说法按新卡保留（旧禁令 2026-12-02 作废）', { skip: exists ? false : '本机没有 default.md，跳过' }, () => {
+  // ★ 2026-12-02 主人拍板「以新卡为准」：新卡写了「等不到就『什么』『啥』『你说啊』催一下」
+  assert.ok(text.includes('催一下'), '新卡应保留催人的说法')
 })
 
-test('改成正向：对方留半句就接上去', { skip: exists ? false : '本机没有 default.md，跳过' }, () => {
-  // ★ 2026-11-21 人设瘦身（主人要求 ≤3000 字、负面规约 ≤3 条）：
-  //   原来还要求「等不到再问一次」这个兜底 —— 那是**行为规约**，不是她是谁。
-  //   瘦身后只留正向锚定（接上去），兜底交给执行层。
-  assert.ok(text.includes('接上去'), '没有「接上去」的正向说法')
+test('新卡的正向锚定：没想好先「？」「啊？」', { skip: exists ? false : '本机没有 default.md，跳过' }, () => {
+  // ★ 2026-12-02：「对方留半句就接上去」是旧卡说法；新卡对应的是「被 @ 或点名必回…没想好就先「？」「啊？」」
+  assert.ok(text.includes('没想好就先'), '新卡应有「没想好就先「？」「啊？」」的正向锚定')
 })
 
 test('一轮回复硬上限仍是两条（代码侧，不唯一靠提示词）', { skip: false }, async () => {
