@@ -45,3 +45,21 @@ _removed/
 
 # 宝库/工具残留临时件（.tmp-<pid>）
 *.tmp-*
+
+# ★ 2026-12-02 安全同类问题二 A4：世界数据 / 会话 / 附件 / 审计 / 诊断日志 一律不得进公开仓
+鱼的世界/
+鱼的记忆/
+鱼的笔记/
+鱼的工单/
+鱼的关系/
+鱼的状态/
+记录/
+安全与审计/
+attachments/
+sessions/
+*.zstd
+qq-bridge-config.json
+qq-bridge-diag.log
+fish-world-chat-api.json
+fish-world-model.json
+
