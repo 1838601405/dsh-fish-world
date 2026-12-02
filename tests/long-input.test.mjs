@@ -1,11 +1,12 @@
 // 长信息落盘 + 分块重叠 · 单测（2026-12-02 工单）
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, existsSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   shouldArchive, archiveLongText, buildBrief, chunkText, writeChunks, readIndex, sha256, clampThreshold,
+  ingestChunksToKnowledge, knowledgeFile,
 } from '../lib/long-input.mjs'
 
 const 根们 = []
@@ -98,4 +99,24 @@ test('writeChunks：生成 .chunks.json + index 记 sha/count', () => {
   const idx = readIndex(root)
   assert.equal(idx.chunks[r.path].count, w.chunks)
   assert.equal(idx.chunks[r.path].sha256, sha256(text))
+})
+
+test('分块入库：追加 doc_chunk 到知识库、幂等、保留原有条目（判据：只增不扰）', () => {
+  const root = 临时根()
+  const kf = knowledgeFile(root)
+  mkdirSync(join(root, '鱼的记忆'), { recursive: true })
+  writeFileSync(kf, JSON.stringify({ items: [{ id: 'm1', name: '旧梗', meaning: 'x' }] }), 'utf8')
+  const text = '段落内容。'.repeat(400)
+  const r1 = ingestChunksToKnowledge(root, '鱼的笔记/长文/a.md', text)
+  assert.equal(r1.ok, true, r1.reason)
+  assert.ok(r1.added > 1, '应切成多块')
+  let kb = JSON.parse(readFileSync(kf, 'utf8'))
+  assert.ok(kb.items.some((it) => it.id === 'm1'), '原有条目被删了！')
+  const dc1 = kb.items.filter((it) => it.kind === 'doc_chunk').length
+  assert.equal(dc1, r1.added)
+  assert.ok(kb.items.find((it) => it.kind === 'doc_chunk').source.includes('#'), 'source 应带 #offset')
+  // 幂等：再跑一次，doc_chunk 数不变
+  ingestChunksToKnowledge(root, '鱼的笔记/长文/a.md', text)
+  kb = JSON.parse(readFileSync(kf, 'utf8'))
+  assert.equal(kb.items.filter((it) => it.kind === 'doc_chunk').length, dc1, '重建块数不一致/重复入库')
 })
