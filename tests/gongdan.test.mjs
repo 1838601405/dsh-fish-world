@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import {
   detectCandidate, makeTitle, checkPrivacy, renderTicket, saveTicket, listTickets,
   transition, dedupe, similarity, sourceKeyOf, maybeCreateTicket, activityLine,
-  newTicketId, STATUSES, TICKET_DIR, DEDUPE_WINDOW_MS,
+  newTicketId, STATUSES, TICKET_DIR, DEDUPE_WINDOW_MS, extractCriteria,
 } from '../lib/gongdan.mjs'
 
 // ★ 2026-12-01 修测试卫生：每个临时根登记，跑完整体删（否则直接 `node --test` 跑会漏进真 %TEMP%）。
@@ -309,4 +309,46 @@ test('L37 触发词：线索RE 是唯一真源（detectCandidate 与 makeTitle �
 test('L37 触发词：群聊仍一律拒（加词没破群聊闸门）', () => {
   const r = detectCandidate({ text: '记一下：把工单页验收掉', chatType: 'group', trigger: 'message' })
   assert.equal(r.ok, false)
+})
+
+// ── 标题/判据质量（2026-12-02 L37 数据腿发现）────────────────────
+const 真机文本 = '【QQ私聊】 记一下：把鱼的工单页验收掉，判据是能点开详情看到来源'
+
+test('标题质量 正例A：剥【QQ私聊】+记一下+截「判据是…」，标题只剩事项', () => {
+  // 必红：注释掉 makeTitle 里的剥【…】那行 ⇒ 标题会带【QQ私聊】⇒ 本 test 红
+  assert.equal(makeTitle(真机文本), '把鱼的工单页验收掉')
+})
+
+test('判据抽取 正例A：extractCriteria 抓出真判据', () => {
+  assert.equal(extractCriteria(真机文本), '能点开详情看到来源')
+  assert.equal(extractCriteria('明天去体检'), '')
+})
+
+test('判据抽取 正例A：生成的工单标题干净、判据是真抽取（非模板）', () => {
+  const root = 临时根()
+  const r = maybeCreateTicket({ root, text: 真机文本, chatType: 'private', chatKey: 'private:1838601405', messageId: 'm-a', trigger: 'message' })
+  assert.equal(r.ok, true, r.reason)
+  assert.equal(r.item.title, '把鱼的工单页验收掉')
+  const md = readFileSync(join(root, TICKET_DIR, r.item.id + '.md'), 'utf8')
+  assert.match(md, /能点开详情看到来源/)       // 真判据进来了
+  assert.ok(!/这件事做完了，且有可复核的证据/.test(md), '不该是通用模板')
+  assert.equal(r.item.status, '未开工')
+  assert.equal(r.item.source.chatKey, 'private:1838601405')
+})
+
+test('标题质量 正例B：无「判据是」→ 判据退回模板（保留反例验过）', () => {
+  const root = 临时根()
+  assert.equal(makeTitle('记一下：明天去体检'), '明天去体检')
+  const r = maybeCreateTicket({ root, text: '记一下：明天去体检', chatType: 'private', chatKey: 'private:1', messageId: 'm-b', trigger: 'message' })
+  assert.equal(r.ok, true, r.reason)
+  assert.equal(r.item.title, '明天去体检')
+  const md = readFileSync(join(root, TICKET_DIR, r.item.id + '.md'), 'utf8')
+  assert.match(md, /这件事做完了，且有可复核的证据/)  // 模板
+  assert.match(md, /反例验过/)                        // 保留反例
+})
+
+test('标题质量：群聊/隐私仍挡（加前缀剥离没破闸门）', () => {
+  const root = 临时根()
+  assert.equal(maybeCreateTicket({ root, text: 真机文本, chatType: 'group', chatKey: 'group:9', messageId: 'm-g', trigger: 'message' }).ok, false)
+  assert.equal(existsSync(join(root, TICKET_DIR)), false)
 })
