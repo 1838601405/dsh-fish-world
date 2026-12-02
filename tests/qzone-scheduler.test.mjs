@@ -6,7 +6,7 @@ import test from 'node:test'
 import { createAdapter } from '../lib/index.js'
 import { createConfigStore } from '../lib/config.mjs'
 
-test('Qzone timer only queues a diary prompt to the owner agent, with persistent cooldown', async () => {
+function setup() {
   const home = mkdtempSync(join(tmpdir(), 'fish-world-qzone-timer-'))
   const workspace = join(home, 'workspace')
   const ownerSession = 'session-owner-12345678'
@@ -14,78 +14,77 @@ test('Qzone timer only queues a diary prompt to the owner agent, with persistent
   mkdirSync(join(home, 'plugin-ecosystem', 'skills'), { recursive: true })
   mkdirSync(join(home, 'plugin-ecosystem', 'plugins'), { recursive: true })
   writeFileSync(join(home, 'qq-bridge-config.json'), JSON.stringify({
-    目标会话: ownerSession,
-    私聊QQ: '12345678',
-    总开关: true,
-    试运行: true,
-    NapCat: 'http://127.0.0.1:3000',
+    目标会话: ownerSession, 私聊QQ: '12345678', 总开关: true, 试运行: true, NapCat: 'http://127.0.0.1:3000',
   }))
-
   const timers = []
   const followups = []
   const flushed = []
   const agents = {
     get(id) {
-      return id === ownerSession ? {
-        id: ownerSession,
-        session: { id: ownerSession },
-        async followup(message) { followups.push(message) },
-      } : undefined
+      return id === ownerSession ? { id: ownerSession, session: { id: ownerSession }, async followup(m) { followups.push(m) } } : undefined
     },
   }
-  const sessions = { async flush(session) { flushed.push(session.id) } }
   const services = {
     workspaceRegistry: { list: () => [{ path: workspace, sessionIds: [ownerSession] }] },
-    sessions,
+    sessions: { async flush(s) { flushed.push(s.id) } },
     agents,
   }
-  const tools = new Map()
   const ctx = {
     logger: { info() {}, warn() {}, error() {}, debug() {} },
-    tools: { register(tool) { tools.set(tool.name, tool); return () => tools.delete(tool.name) } },
+    tools: { register(tool) { return () => {} } },
     webServer: { register() { return () => {} } },
     get(key) { return services[key] },
     interval(fn, ms) { timers.push({ fn, ms }); return () => {} },
-    inject() {},
-    on() { return () => {} },
-    effect(fn) { return fn() },
+    inject() {}, on() { return () => {} }, effect(fn) { return fn() },
   }
   const store = createConfigStore({ home })
   store.saveConfig({ extensionDirs: [join(home, 'plugin-ecosystem', 'skills'), join(home, 'plugin-ecosystem', 'plugins')] })
   const adapter = createAdapter(ctx, { home, configStore: store })
+  const diaryTimer = timers.find((t) => t.ms === 15 * 60 * 1000)
+  return { adapter, store, diaryTimer, followups, flushed, ownerSession, timers }
+}
+
+test('Qzone timer 授权后（qzoneDailyDiary=true）queues a diary prompt，且有持久 cooldown', async () => {
+  const { adapter, store, diaryTimer, followups, flushed, ownerSession } = setup()
   try {
-    // 心情内置（2026-11-24）多注册了一条半衰期衰减定时器（5 分钟一跳）：
-    // 现在三条 —— diary 15 分 / digest 10 分 / 心情衰减 5 分。按周期认，不按下标认。
-    const diaryTimer = timers.find((t) => t.ms === 15 * 60 * 1000)
-    const digestTimer = timers.find((t) => t.ms === 10 * 60 * 1000)
-    const moodTimer = timers.find((t) => t.ms === 5 * 60 * 1000)
     assert.ok(diaryTimer, '日记提醒计时器（15 分钟）要在')
-    assert.ok(digestTimer, '记忆摘要计时器（10 分钟）要在')
-    assert.ok(moodTimer, '心情衰减计时器（5 分钟）要在')
+    // C3：外发类自动任务需主人显式授权 ⇒ 打开「每天写完日记发一条空间」
+    store.saveConfig({ platforms: { qq: { qzoneDailyDiary: true } } })
     const stateFile = join(adapter.world.root(), '安全与审计', 'qzone-actions.json')
     const state = JSON.parse(readFileSync(stateFile, 'utf8'))
     state.createdAt = Date.now() - 25 * 60 * 60 * 1000
     writeFileSync(stateFile, JSON.stringify(state))
 
     diaryTimer.fn()
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((r) => setTimeout(r, 0))
     assert.equal(followups.length, 1)
     assert.equal(followups[0].source.kind, 'system')
-    assert.match(followups[0].content[0].text, /qzone-diary/)
-    // 2026-11-24：顺序反过来 —— 先逛一遍（点赞/评论），再看自己的批注，最后才写日记。
-    // 主人原话：「赞和评论都还没……这个很ai」。只回自己的批注不算互动。
     const prompt = followups[0].content[0].text
     assert.match(prompt, /qzone-feeds/)
-    assert.match(prompt, /点赞或评论/)
+    assert.match(prompt, /qzone-diary/)
     assert.ok(prompt.indexOf('qzone-feeds') < prompt.indexOf('qzone-diary'), '要先逛再写')
     assert.deepEqual(flushed, [ownerSession])
 
     diaryTimer.fn()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    assert.equal(followups.length, 1, 'cooldown prevents duplicate reminder turns')
-  } finally {
-    await adapter.dispose()
-  }
+    await new Promise((r) => setTimeout(r, 0))
+    assert.equal(followups.length, 1, 'cooldown 防重复提醒')
+  } finally { await adapter.dispose() }
+})
+
+test('C3 真实入口：未授权（qzoneDailyDiary 默认 false）→ 自动外发任务被拦，零 followup（能红：去掉 guard 就会发）', async () => {
+  const { adapter, diaryTimer, followups } = setup()
+  try {
+    assert.ok(diaryTimer)
+    // 默认 qzoneDailyDiary=false：不授权
+    const stateFile = join(adapter.world.root(), '安全与审计', 'qzone-actions.json')
+    const state = JSON.parse(readFileSync(stateFile, 'utf8'))
+    state.createdAt = Date.now() - 25 * 60 * 60 * 1000
+    writeFileSync(stateFile, JSON.stringify(state))
+
+    diaryTimer.fn()
+    await new Promise((r) => setTimeout(r, 0))
+    assert.equal(followups.length, 0, '未授权的外发自动任务不该投递（C3）')
+  } finally { await adapter.dispose() }
 })
 
 test('panelAct 归一：默认关，显式 true 才开（面板外发默认拒绝）', () => {

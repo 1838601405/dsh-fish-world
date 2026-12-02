@@ -1,4 +1,4 @@
-// QQ 聊天窗口：授权目标（chats.json）、按目标收信、攒批再回、回话发回原会话。
+﻿// QQ 聊天窗口：授权目标（chats.json）、按目标收信、攒批再回、回话发回原会话。
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -1012,7 +1012,7 @@ test('合并转发：展开开着就摊开原文，关着就说明看不到内�
   await on.inbox.tick()
   const sent = on.delivered[0]
   assert.ok(sent)
-  assert.match(sent.text, /〔以下是合并转发的聊天记录，一共 3 条/)
+  assert.match(sent.text, /〔合并转发的聊天记录，共 3 条/)
   assert.match(sent.text, /甲：第一句/)
   assert.match(sent.text, /乙：\[图片\]/)
   assert.match(sent.text, /别逐条复述/)
@@ -1059,7 +1059,7 @@ test('合并转发：卡片里有多少条就摊多少条，不再卡 20 条 / 1
   await fx.inbox.tick()
   const sent = fx.delivered[0]
   assert.ok(sent)
-  assert.match(sent.text, /一共 30 条/)
+  assert.match(sent.text, /共 30 条/)
   assert.match(sent.text, /第 30 句/, '最后一条也要摊开，不能卡在 20 条')
   assert.doesNotMatch(sent.text, /还有 \d+ 条没展开/)
 })
