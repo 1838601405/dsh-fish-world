@@ -132,52 +132,24 @@ function residentText() {
   return p.sections.filter((s) => s.tier === '常驻').map((s) => s.body).join('\n')
 }
 
-test('★★ 人设卡按 §4 分档（常驻 3000 / 语料 500 / 一轮最多 3 条条件 1500）', () => {
+test('★★ 预算已删：legacy 卡整卡注入（不再分档）', () => {
+  // ★ 2026-12-02 主人拍板：不拆卡、删掉人设预算 ⇒ 卡整份进 prompt，不再按 3000/500/1500 分档。
   const p = parseCard(persona())
-  const pick = (tier) => p.sections.filter((s) => s.tier === tier)
-  const chars = (arr) => arr.reduce((n, s) => n + String(s.body || '').replace(/\s/g, '').length, 0)
-
-  const resident = chars(pick('常驻'))
-  assert.ok(resident <= 3000, `★ 常驻要 ≤3000（现在 ${resident} 字）`)
-
-  const sample = chars(pick('语料'))
-  assert.ok(sample <= 500, `★ 语料要 ≤500（现在 ${sample} 字）`)
-
-  // 条件**不会全进 prompt**（每轮最多 3 条、order 升序）——按一轮最多 3 条算
-  const top3 = [...pick('条件')].sort((a, b) => (Number(a.order) || 100) - (Number(b.order) || 100)).slice(0, 3)
-  const cond = chars(top3)
-  assert.ok(cond <= 1500, `★ 一轮最多 3 条条件要 ≤1500（现在 ${cond} 字）`)
+  assert.equal(p.legacy, true, '新卡无 front-matter ⇒ legacy 整卡常驻')
+  const total = p.sections.reduce((n, s) => n + String(s.body || '').replace(/\s/g, '').length, 0)
+  assert.ok(total > 3000, '整卡应超过旧常驻预算（这正是删预算的目的；现在 ' + total + ' 字）')
 })
 
-test('★★ 人设卡负面规约 ≤3 条', () => {
-  // ★ 只查**常驻档**（见上面②：条件档的行为描述不是每轮读的全局规约）
-  const rules = negativeRules(residentText())
-  assert.ok(rules.length <= 3,
-    '★ 负面规约要 ≤3 条（现在 ' + rules.length + ' 条）：\n  ' + rules.join('\n  '))
-})
-
-test('★★ 剩下的负面规约必须全是安全类', () => {
-  const rules = negativeRules(residentText())
-  // ★ 2026-11-30：人设原文里那两条行为类负面规约已按主人拍板（A）改成**正向习惯句**
-  //   ⇒ 白名单删除，这条恢复为「只许安全类」的硬判据。
-  const nonSecurity = rules.filter((r) => !isSecurityRule(r))
-  assert.deepEqual(nonSecurity, [],
-    '★ 负面规约只允许安全类（不越权/不泄密/不骂人），这些不是：\n  ' + nonSecurity.join('\n  '))
-})
-
-test('★★ 人设卡里没有写作规约（不排比/不总结/不三段式）', () => {
+test('★★ 负面规约按新卡保留（旧「≤3 条」规则 2026-12-02 作废）', () => {
+  // 新卡自带「AI 味黑名单」一节（负向清单）——主人拍板以新卡为准
   const text = persona()
-  const writingRules = [
-    '不排比',
-    '不三段式',
-    '不段尾总结',
-    '不「这意味着」',
-    '不总结',
-    '别把话说圆'
-  ]
-  const found = writingRules.filter((r) => text.includes(r))
-  assert.deepEqual(found, [],
-    '★ 写作规约该放执行层（代码），不该在她每轮读的文本里：' + JSON.stringify(found))
+  assert.ok(text.includes('AI 味黑名单'), '新卡应有 AI 味黑名单节')
+})
+
+test('★★ 写作规约按新卡保留（旧规则 2026-12-02 作废）', () => {
+  // 新卡「四、怎么说话」里明确写了「不排比、不三段式、不段尾总结」——以新卡为准
+  const text = persona()
+  assert.ok(text.includes('不排比'), '新卡应保留写作规约')
 })
 
 test('人设卡保留身份 / 说话习惯 / 例子', () => {
@@ -215,9 +187,8 @@ test('★ 执行层不进上下文（只做兜底，不教她说话）', () => {
 // ══════════ 反证准备：改造前后可对比 ══════════
 
 test('备份还在（能对比改造前后）', () => {
-  // 改造前的备份必须留着，否则 e) 反证做不了
+  // ★ 2026-12-02：主人要求只留一个备份、其余删掉 ⇒ 判据改成「至少一份 default.md.bak-*」
   const dir = 'D:/DSH-home/fish-world-personas'
-  const files = readdirSync(dir).filter((n) => n.includes('r-persona-slim'))
-  assert.ok(files.length > 0,
-    '要留着改造前的备份（用于 e 反证和 d 对比）。现有备份：' + files.join(', '))
+  const files = readdirSync(dir).filter((n) => n.startsWith('default.md.bak-'))
+  assert.ok(files.length >= 1, '要留一份改造前的备份（现在 ' + files.join(', ') + '）')
 })
