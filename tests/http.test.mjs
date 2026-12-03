@@ -752,3 +752,40 @@ test('unbound world read routes return readable ok:false instead of 500', async 
     assert.match(String(body.error), /绑定/, path + ' 应给可读提示')
   }
 })
+
+// ★ 2026-12-03 工单「重启后验证与收尾」项5：成长页「改口」卡读 j['corrections']，
+//   但 /world/growth 从来没返回过它 —— corrections.jsonl 有记录、面板永远 0。
+// 判据：路由必须把 corrections.list / stats 带回去；没接 corrections 时字段缺省（不假造空对象）。
+test('成长路由带回纠正记录（面板「改口」卡的数据源）', async () => {
+  const world = { status: () => ({ ok: true, ready: true }) }
+  const growth = {
+    status: () => ({ total: 1, byKind: { insight: 1 } }),
+    list: () => ({ entries: [{ id: 'g1', text: '一条成长' }], total: 1 }),
+    verify: () => ({ ok: true }),
+    materials: () => ({}),
+  }
+  const corrections = {
+    list: () => [{ id: 'c1', scene: '夸/评别人的梗时', sayInstead: '比我会玩。', count: 1, promoted: false }],
+    stats: () => ({ records: 1, total: 1, promoted: 0, upgraded: 0 }),
+  }
+  const routes = buildRoutes({ loader: { list: () => [], status: async () => ({}) }, world, growth, corrections, qq: {}, roles: fakeRoles(), configStore: {} })
+  const byPath = Object.fromEntries(routes.map((route) => [route.path, route]))
+  const res = response()
+  await byPath['/dsh-fish-world/world/growth'].handler(request({ url: '/dsh-fish-world/world/growth' }), res)
+  const body = res.json()
+  assert.equal(res.statusCode, 200)
+  assert.ok(body.corrections, '必须带回 corrections 字段，否则面板「改口」永远是 0')
+  assert.equal(body.corrections.list.length, 1, '列表要带回来')
+  assert.equal(body.corrections.list[0].sayInstead, '比我会玩。')
+  assert.equal(body.corrections.stats.records, 1, '统计要带回来')
+})
+
+test('没接 corrections 时成长路由不假造空对象（字段缺省）', async () => {
+  const world = { status: () => ({ ok: true, ready: true }) }
+  const growth = { status: () => ({ total: 0 }), list: () => ({ entries: [] }), verify: () => ({ ok: true }), materials: () => ({}) }
+  const routes = buildRoutes({ loader: { list: () => [], status: async () => ({}) }, world, growth, qq: {}, roles: fakeRoles(), configStore: {} })
+  const byPath = Object.fromEntries(routes.map((route) => [route.path, route]))
+  const res = response()
+  await byPath['/dsh-fish-world/world/growth'].handler(request({ url: '/dsh-fish-world/world/growth' }), res)
+  assert.equal(res.json().corrections, undefined, '没接线就不该给个假对象')
+})
