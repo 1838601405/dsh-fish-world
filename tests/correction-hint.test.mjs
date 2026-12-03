@@ -11,6 +11,8 @@ import {
   sceneHits,
   formatCorrectionHint,
   createCorrectionHintReader,
+  diceSimilarity,
+  contentGramOverlap,
 } from '../lib/correction-hint.mjs'
 
 const ENTRY_A = {
@@ -129,4 +131,24 @@ test('判据3c：注入的文字里只出现「该这么说」，不出现「原
 test('判据3d：缺 scene 或 sayInstead 的残记录跳过（不排出半行）', () => {
   assert.equal(formatCorrectionHint([{ ...ENTRY_A, scene: '' }], { text: '这梗你玩得比我顺啊' }).text, '')
   assert.equal(formatCorrectionHint([{ ...ENTRY_A, sayInstead: '' }], { text: '这梗你玩得比我顺啊' }).text, '')
+})
+
+// ── 软档（2026-12-03 实测补）：措辞较远但同义也要中，同时不许误伤 ──
+
+test('软档：措辞较远（Dice 0.30~0.40）但共享内容二元组 → 命中', () => {
+  // Dice(原话, 这句) ≈ 0.333，但共享「这梗」「玩得」「比我」
+  const got = formatCorrectionHint([ENTRY_A], { text: '这梗绝了，比我玩得还溜' })
+  assert.ok(got.text.includes('比我会玩'), '同义改写应命中：' + got.text)
+})
+
+test('软档反例：只共一个虚字/无关的话不许误伤', () => {
+  // 「硬盘坏了」和「这梗玩得比我自己还顺」不共享内容二元组
+  assert.equal(contentGramOverlap('这梗玩得比我自己还顺', '硬盘坏了'), 0)
+  assert.equal(formatCorrectionHint([ENTRY_A], { text: '硬盘坏了' }).text, '')
+  assert.equal(formatCorrectionHint([ENTRY_A], { text: '今天天气怎么样' }).text, '')
+  assert.equal(formatCorrectionHint([ENTRY_A], { text: '我想吃烤串' }).text, '')
+})
+
+test('软档反例：Dice 足够高（≥0.4）即使内容二元组很少也认', () => {
+  assert.ok(diceSimilarity('这梗玩得比我自己还顺', '这梗玩得比我自己还顺') >= 0.4)
 })
