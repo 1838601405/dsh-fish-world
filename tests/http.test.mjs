@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict'
+import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildRoutes } from '../lib/http.mjs'
 
@@ -685,8 +685,14 @@ test('空间面板三路由：只认本机、开关闸拦在发请求前、转�
   assert.equal(likeRes.statusCode, 200)
   assert.deepEqual(calls[2], ['like', { uin: '123456', tid: 't1' }])
 
+  // ★ 2026-12-04（项 3）：评论是高危写，不带 confirm 先 428（拦在协议端之前），带了才转发。
+  const needConfirm = response()
+  await act.handler(request({ method: 'POST', body: { action: 'comment', uin: '123456', tid: 't1', text: '哈哈' } }), needConfirm)
+  assert.equal(needConfirm.statusCode, 428, '评论不带 confirm 要 428')
+  assert.equal(calls.length, 3, '被拦时不许打到协议端')
+
   const commentRes = response()
-  await act.handler(request({ method: 'POST', body: { action: 'comment', uin: '123456', tid: 't1', text: '哈哈' } }), commentRes)
+  await act.handler(request({ method: 'POST', body: { action: 'comment', uin: '123456', tid: 't1', text: '哈哈', confirm: 'qzone-comment' } }), commentRes)
   assert.equal(commentRes.statusCode, 200)
   assert.deepEqual(calls[3], ['comment', { uin: '123456', tid: 't1', content: '哈哈' }])
 
