@@ -238,7 +238,7 @@ async function main() {
   // 找可连的 CDP 端点
   let version = null
   for (const base of [CDP, 'http://[::1]:9222', 'http://127.0.0.1:9222', 'http://127.0.0.1:9223']) {
-    try { version = await getJson(base + '/json/version'); if (version) { console.log('[CDP] ' + version.Browser + ' @ ' + base); break } } catch {}
+    try { version = await getJson(base + '/json/version'); if (version) { console.error('[CDP] ' + version.Browser + ' @ ' + base); break } } catch {}
   }
   if (!version) {
     console.error('没有可连的 CDP 端点。先起一个带调试端口的 Edge：')
@@ -253,9 +253,10 @@ async function main() {
   const results = []
   for (const id of args.platforms) {
     if (!PLATFORMS[id]) continue
-    process.stdout.write(`[${PLATFORMS[id].name}] 搜索中… `)
+    process.stderr.write(`[${PLATFORMS[id].name}] 搜索中… `)
     const one = await searchOne(conn, id, args.query, args.per)
-    console.log(one.ok ? `拿到 ${one.items.length} 条` : `失败：${one.error}`)
+    // ★ 进度一律走 stderr：--json 的 stdout 必须是纯净 JSON，否则调用方（插件 index.js）解析不了。
+    console.error(one.ok ? `拿到 ${one.items.length} 条` : `失败：${one.error}`)
     results.push(one)
   }
   try { conn.ws.close() } catch {}

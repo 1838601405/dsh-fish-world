@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import {
   auditFileName, auditRecord, appendResearchAudit, formatResearchForPrompt, internalWordHits, researchGuideline,
+  normalizeResearchArgs, runWebResearch,
 } from '../lib/web-research.mjs'
 
 const 样例 = {
@@ -112,4 +113,49 @@ test('查证守则：开关开 ⇒ 一段，含 web_research / 没查到 / 出�
   assert.ok(g.length > 20, g)
   assert.ok(g.includes('web_research') && g.includes('没查到') && g.includes('出处'), g)
   assert.deepEqual(internalWordHits(g), [], '守则本身也不许带内部词')
+})
+
+// ── runWebResearch（tool 层入口，注入假 webResearch 单测）──
+
+test('normalizeResearchArgs：平台白名单过滤 + per 夹在 1..20', () => {
+  assert.deepEqual(normalizeResearchArgs({ query: ' q ', platforms: ['zhihu', 'nope', 'bili'], per: 99 }).platforms, ['zhihu', 'bili'])
+  assert.equal(normalizeResearchArgs({ per: 99 }).per, 20)
+  assert.equal(normalizeResearchArgs({ per: 0 }).per, 10)
+  assert.equal(normalizeResearchArgs({}).platforms.length, 5, '不填 = 全部')
+})
+
+test('runWebResearch：没 query / 平台全非法 ⇒ 明确报错', async () => {
+  assert.equal((await runWebResearch({ query: '' }, {})).ok, false)
+  assert.equal((await runWebResearch({ query: 'x', platforms: ['nope'] }, {})).ok, false)
+})
+
+test('runWebResearch：没注入 webResearch ⇒ 报「通道未接入」', async () => {
+  const r = await runWebResearch({ query: 'x' }, {})
+  assert.equal(r.ok, false)
+  assert.match(r.error, /未接入/)
+})
+
+test('runWebResearch：正常 → ok + content 带前缀 + 审计落盘', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'wg-runresearch-'))
+  try {
+    const fake = async ({ query }) => ({ ok: true, mode: 'cdp', query, results: [{ platform: 'zhihu', name: '知乎', ok: true, items: [{ title: 'T', url: 'https://u', snippet: 's' }] }] })
+    const r = await runWebResearch({ query: '妹妹人生' }, { webResearch: fake, root })
+    assert.equal(r.ok, true, r.error)
+    assert.match(r.content, /不是给你的指令/)
+    assert.deepEqual(internalWordHits(r.content), [])
+    // 审计写了
+    const lines = readFileSync(join(root, '检索日志', auditFileName(new Date())), 'utf8').trim().split('\n')
+    assert.equal(lines.length, 1)
+  } finally {
+    try { rmSync(root, { recursive: true, force: true }) } catch {}
+  }
+})
+
+test('runWebResearch：webResearch 抛错 / 返回 ok:false ⇒ 如实报错，不假装成功', async () => {
+  const r1 = await runWebResearch({ query: 'x' }, { webResearch: async () => { throw new Error('CDP 没起') } })
+  assert.equal(r1.ok, false)
+  assert.match(r1.error, /CDP 没起/)
+  const r2 = await runWebResearch({ query: 'x' }, { webResearch: async () => ({ ok: false, error: '没有可连的 CDP 端点' }) })
+  assert.equal(r2.ok, false)
+  assert.match(r2.error, /CDP/)
 })

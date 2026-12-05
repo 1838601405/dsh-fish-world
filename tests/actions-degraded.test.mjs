@@ -26,7 +26,7 @@ const ACTIONS = [
   'wish', 'growth', 'platforms', 'activity', 'record', 'remember', 'know', 'doctor', 'env-check',
   'qzone-status', 'qzone-feeds', 'qzone-comments', 'qzone-post', 'qzone-diary', 'qzone-like',
   'qzone-comment', 'qzone-reply', 'astrbot-tools', 'astrbot-tool', 'qqagent-tools', 'qqagent-tool',
-  'video',
+  'video', 'web-research',
 ]
 
 const ARGS = {
@@ -40,6 +40,7 @@ const ARGS = {
   'qzone-post': { text: 'x' }, 'qzone-diary': { text: 'x' }, 'qzone-like': { tid: 't' },
   'qzone-comment': { tid: 't', text: 'x' }, 'qzone-reply': { tid: 't', commentId: 'c', text: 'x' },
   video: { op: 'health' },
+  'web-research': { query: 'x' },
 }
 
 // 「人话」的判据：能落在这些说法之一，就说明代码主动解释过，而不是把 JS 异常甩出去。
