@@ -10,12 +10,21 @@
 //   三、执行层兜底（保留，但只做兜底）
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 const PERSONA = 'D:/DSH-home/fish-world-personas/default.md'
+const PERSONA_DIR = 'D:/DSH-home/fish-world-personas'
 
 function persona() {
-  return readFileSync(PERSONA, 'utf8')
+  // ★ A2（2026-12-05）：人设卡拆成三份（default / rules / bans），「整卡」= 三份合并。
+  //   内容逐字没变，只是分布不同 ⇒ 断言照旧（强度不降）。
+  return ['default.md', 'rules.md', 'bans.md']
+    .map((f) => {
+      const p = PERSONA_DIR + '/' + f
+      return existsSync(p) ? readFileSync(p, 'utf8') : ''
+    })
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 /** 去掉误判词后的负面规约行。 */

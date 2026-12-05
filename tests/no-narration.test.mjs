@@ -13,7 +13,7 @@
 // 三层：人设（正向锚定）/ 上下文（只放现场）/ 执行层（兜底）
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 import {
   GATE_KIND,
@@ -22,25 +22,32 @@ import {
   runExecutionGate
 } from '../lib/execution-gate.mjs'
 
-const PERSONA = 'D:/DSH-home/fish-world-personas/default.md'
+const PERSONA_DIR = 'D:/DSH-home/fish-world-personas'
+/** ★ A2（2026-12-05）：人设拆成三份（default / rules / bans）⇒「人设」= 三份合并，内容逐字没变。 */
+function personaText() {
+  return ['default.md', 'rules.md', 'bans.md']
+    .map((f) => { const p = PERSONA_DIR + '/' + f; return existsSync(p) ? readFileSync(p, 'utf8') : '' })
+    .filter(Boolean)
+    .join('\n\n')
+}
 
 // ══════════ 一、人设：正向锚定（不列禁词）══════════
 
 test('★ 人设里有「先判断对方在干什么」的正向锚定（按新卡）', () => {
-  const t = readFileSync(PERSONA, 'utf8')
+  const t = personaText()
   // ★ 2026-12-02 主人拍板「以新卡为准」：旧卡「认出对方在玩什么就反手接一句」不在新卡里。
   assert.match(t, /先判断对方在干什么/, '要有「先判断意图」')
 })
 
 test('★ 人设里说清「一句话够了」（按新卡）', () => {
-  const t = readFileSync(PERSONA, 'utf8')
+  const t = personaText()
   // ★ 2026-12-02 以新卡为准：新卡是「能用一个字、一个表情、一句口语说清」；
   //   「不确定出处就问」不在新卡里，该断言删除。
   assert.match(t, /能用一个字|一句口语说清/, '要说明一句话够了（不补设定）')
 })
 
 test('★★ 人设里不列解说体的禁词（语义引力井）', () => {
-  const t = readFileSync(PERSONA, 'utf8')
+  const t = personaText()
   // 这些是"不该做什么"的说法，一个都不该出现在她每轮读的文本里
   const banned = [
     '不要解说',
