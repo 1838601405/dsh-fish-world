@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import {
-  auditFileName, auditRecord, appendResearchAudit, formatResearchForPrompt, internalWordHits,
+  auditFileName, auditRecord, appendResearchAudit, formatResearchForPrompt, internalWordHits, researchGuideline,
 } from '../lib/web-research.mjs'
 
 const 样例 = {
@@ -99,4 +99,17 @@ test('appendResearchAudit：坏 root 不抛（记日志不该把检索带走）'
   const r = appendResearchAudit('', 样例)
   assert.equal(r.ok, false)
   assert.ok(r.error)
+})
+
+test('查证守则：开关关（默认）⇒ 空串（装配文本逐字不变，M6）', () => {
+  assert.equal(researchGuideline(false), '')
+  assert.equal(researchGuideline(undefined), '')
+  assert.equal(researchGuideline(null), '')
+})
+
+test('查证守则：开关开 ⇒ 一段，含 web_research / 没查到 / 出处', () => {
+  const g = researchGuideline(true)
+  assert.ok(g.length > 20, g)
+  assert.ok(g.includes('web_research') && g.includes('没查到') && g.includes('出处'), g)
+  assert.deepEqual(internalWordHits(g), [], '守则本身也不许带内部词')
 })
