@@ -4,13 +4,13 @@
 // 判断进程在不在，而主人这台机器上 3000 通常是通的 —— 不注入 probe 的话，
 // 同一份测试在「协议端开着」和「没开」两种情况下结果不同，那是假测试。
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import {
-  COOLDOWN_MS, FAILS_BEFORE_START, createProtocolSupervisor, findProtocolDir, oneBotPort, probePort,
+  COOLDOWN_MS, FAILS_BEFORE_START, createProtocolSupervisor, findProtocolDir, hookAutoLoadBlocked, oneBotPort, probePort,
 } from '../lib/protocol-supervisor.mjs'
 
 function fakeQq(results) {
@@ -230,4 +230,42 @@ test('probePort：连本机一个刚关掉的端口，结果为 false 且不抛'
   await new Promise((resolve) => server.close(resolve))
   t.after(() => { try { server.close() } catch {} })
   assert.equal(await probePort({ port, timeoutMs: 1500 }), false)
+})
+
+// ── A1 项 1（2026-12-05）：注入红线守卫 ──────────────────────────────
+// 判据（工单原话）：runtime.json 改成 true → 断言红；改回 false → 绿；env 设成 1 → 红。
+// 红线来由：hookAutoLoad 一开，SnowLuma 对发现的每个 QQ 进程注入 DLL，没有 uin 白名单 ⇒ 日常号也会中。
+test('A1 守卫：hookAutoLoad=true 拒绝拉起', () => {
+  const d = mkdtempSync(join(tmpdir(), 'wg-guard-'))
+  mkdirSync(join(d, 'config'), { recursive: true })
+  writeFileSync(join(d, 'config', 'runtime.json'), JSON.stringify({ hookAutoLoad: true }), 'utf8')
+  assert.match(hookAutoLoadBlocked(d, {}), /hookAutoLoad 开着/)
+})
+
+test('A1 守卫：hookAutoLoad=false 放行（反向，防「永远红」）', () => {
+  const d = mkdtempSync(join(tmpdir(), 'wg-guard-off-'))
+  mkdirSync(join(d, 'config'), { recursive: true })
+  writeFileSync(join(d, 'config', 'runtime.json'), JSON.stringify({ hookAutoLoad: false }), 'utf8')
+  assert.equal(hookAutoLoadBlocked(d, {}), '')
+})
+
+test('A1 守卫：env SNOWLUMA_HOOK_AUTOLOAD=1 拒绝（env 优先于配置文件）', () => {
+  assert.match(hookAutoLoadBlocked('', { SNOWLUMA_HOOK_AUTOLOAD: '1' }), /SNOWLUMA_HOOK_AUTOLOAD=1/)
+})
+
+test('A1 守卫：launch 里真的被拦住（spawn 一次都不许调）', async () => {
+  const d = mkdtempSync(join(tmpdir(), 'wg-guard-launch-'))
+  mkdirSync(join(d, 'config'), { recursive: true })
+  writeFileSync(join(d, 'config', 'runtime.json'), JSON.stringify({ hookAutoLoad: true }), 'utf8')
+  let spawned = 0
+  const sup = createProtocolSupervisor({
+    qq: fakeQq([{ ok: false }]),
+    dir: d,
+    probe: notRunning,
+    spawnImpl: () => { spawned++; return { unref() {}, on() {} } },
+  })
+  const r = await sup.launch({ force: true })
+  assert.equal(r.ok, false)
+  assert.match(String(r.error), /hookAutoLoad 开着/)
+  assert.equal(spawned, 0, '守卫拦下时绝不许真的 spawn')
 })
