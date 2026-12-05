@@ -402,3 +402,34 @@ test('send 的 receipt 含 NaN/Buffer/undefined 也能无损 JSON 返回（能�
   assert.equal(round.receipt.buf, '<buffer 1B>', 'Buffer 必须降级成占位')
   assert.equal('extra' in round.receipt, false, 'undefined 字段要丢掉')
 })
+
+// 2026-12-05：通过 QQ 发本机文件（直连 NapCat 上传，绕开桥的 MB 上限）
+test('send-file：把本机文件通过 QQ 发出去（能红）', async () => {
+  const { writeFileSync } = await import('node:fs')
+  const tmp = mkdtempSync(join(tmpdir(), 'fw-sendfile-'))
+  const p = join(tmp, '报告.txt')
+  writeFileSync(p, 'hello')
+  let got = null
+  const { tool } = buildTool({
+    qq: { sendFile: async (chat, file, name) => { got = { chat, file, name }; return { ok: true, sent: [{ kind: 'file', id: 'f1' }] } } },
+  })
+  const r = await tool.execute({ action: 'send-file', path: p, name: '报告.txt' }, { agent: { sessionId: 's1' } })
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 160))
+  assert.ok(got, '应当调用 qq.sendFile')
+  assert.equal(got.file, p, '要把本机路径交给 qq.sendFile')
+  assert.equal(got.name, '报告.txt')
+})
+
+test('send-file：没给路径 → 明说缺 path，不假成功', async () => {
+  const { tool } = buildTool({ qq: { sendFile: async () => ({ ok: true }) } })
+  const r = await tool.execute({ action: 'send-file' }, { agent: { sessionId: 's1' } })
+  assert.equal(r.ok, false)
+  assert.match(String(r.error || ''), /path/)
+})
+
+test('send-file：文件不存在 → 明确报找不到', async () => {
+  const { tool } = buildTool({ qq: { sendFile: async () => ({ ok: true }) } })
+  const r = await tool.execute({ action: 'send-file', path: 'C:\\\\__no_such_file_xyz__.txt' }, { agent: { sessionId: 's1' } })
+  assert.equal(r.ok, false)
+  assert.match(String(r.error || ''), /找不到/)
+})
