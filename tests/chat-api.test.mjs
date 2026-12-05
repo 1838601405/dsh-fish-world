@@ -165,3 +165,10 @@ test('★★ 判据2：返回的 model id **从响应读**，不从配置读', a
   assert.equal(r.model, 'actual/real-id', '★★ id 从**响应**读（不是 config.model）')
   delete process.env.FW_CHAT_TEST_KEY
 })
+
+// A11（2026-12-05）：群「绑了会话」才走会话（有工具），没绑仍走无工具 API（默认不变）。
+test('A11 群绑会话：groupBound=true → 会话(false)；缺省 → API(true)', () => {
+  assert.equal(shouldUseChatApi({ kind: 'group', userId: '5', ownerQQ: '1', ownerSession: '', enabled: true, groupBound: true }), false)
+  assert.equal(shouldUseChatApi({ kind: 'group', userId: '5', ownerQQ: '1', ownerSession: '', enabled: true }), true)
+  assert.equal(shouldUseChatApi({ kind: 'group', userId: '5', ownerQQ: '1', ownerSession: '', enabled: false, groupBound: true }), false, '绑了会话不看 enabled')
+})

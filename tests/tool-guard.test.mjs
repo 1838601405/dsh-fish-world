@@ -33,7 +33,8 @@ test('拒绝：群聊会话来源里做外发（来源认得出时）', () => {
   const g = guard()
   const why = g({ name: 'fish_world', arguments: { action: 'send', chat: 'private:9', text: 'hi' }, agent: { sessionId: 'session-group100' } })
   assert.equal(typeof why, 'string')
-  assert.match(why, /群里/)
+  // ★ A11：群绑定会话只能发回本群，发到别人的私聊一样要拒。
+  assert.match(why, /本群|群里/)
 })
 
 test('放行：主人私聊会话来源正常外发', () => {

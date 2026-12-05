@@ -62,8 +62,9 @@ test('群聊路由不受 enabled 控制（B7 权限边界，源码级）', () =>
   const body = chatApiSrc.slice(i, i + 900)
   assert.doesNotMatch(body, /enabled !== true\) return false/,
     '群聊路由不许被 enabled 一票否决（那会让群聊掉进 DSH 会话）')
-  assert.match(body, /k !== 'private'\) return true/,
-    '群聊必须无条件走无工具 API（权限边界）')
+  // ★ A11（2026-12-05）：群默认无工具 API；只有主人给这个群**显式绑定会话**(groupBound) 才进会话。
+  assert.match(body, /k !== 'private'\) return groupBound \? false : true/,
+    '群聊默认必须走无工具 API；只有显式绑定会话才进会话')
 
   // 调用处（index.js）也不该再挡一次 chatApi.enabled
   const j = src.indexOf('function shouldUseChatApi')
