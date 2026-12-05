@@ -37,6 +37,9 @@ function smEnv() {
 const TODAY = new Date().toISOString()
 
 /** 一套「什么都有、但什么都不干」的最小桩：只要不抛，就说明这条动作走到了自己的实现里。 */
+// web-research 冒烟用假抓取（真抓取靠外部 Edge CDP，测试不依赖）
+const FAKE_WEB_RESEARCH = async ({ query } = {}) => ({ ok: true, mode: 'cdp', query, results: [{ platform: 'zhihu', name: '知乎', ok: true, items: [{ title: '冒烟标题', url: 'https://smoke.example', snippet: '冒烟摘要' }] }] })
+
 function buildTool(overrides = {}) {
   const audits = []
   const base = {
@@ -154,7 +157,7 @@ function buildTool(overrides = {}) {
     },
     imageRefs: async () => [],
   }
-  return { tool: buildEcosystemTool({ ...base, ...overrides }), audits }
+  return { tool: buildEcosystemTool({ ...base, webResearch: FAKE_WEB_RESEARCH, ...overrides }), audits }
 }
 
 /** 每条动作的最小参数：需要参数的给上，不需要的留空。 */
@@ -186,6 +189,7 @@ const ARGS = {
   'qzone-reply': { tid: 'f1', commentId: 'c1', text: '回复' },
   video: { op: 'health' },
   remember: { text: '冒烟测试写下的一条记忆' },
+  'web-research': { query: '冒烟测试查一下' },
 }
 
 const ACTIONS = [
@@ -195,7 +199,7 @@ const ACTIONS = [
   'wish', 'growth', 'platforms', 'activity', 'record', 'remember', 'know', 'doctor', 'env-check',
   'qzone-status', 'qzone-feeds', 'qzone-comments', 'qzone-post', 'qzone-diary', 'qzone-like',
   'qzone-comment', 'qzone-reply', 'astrbot-tools', 'astrbot-tool', 'qqagent-tools', 'qqagent-tool',
-  'video',
+  'video', 'web-research',
 ]
 
 // 服务齐全时允许失败的动作：每一条都要写清「为什么它可以失败」。
