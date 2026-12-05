@@ -340,3 +340,65 @@ for (const [action, pattern] of EMPTY_CASES) {
     assert.match(String(result.content || ''), pattern, `${action} 的空态要说清「没有」，不能给空串`)
   })
 }
+
+// 2026-12-05：一步发图 —— sticker-send 给 use 就自己挑一张再发。
+// 起因：人设让人「用 sticker-send」，但它原来非要 id，模型得先 sticker-pick 拿 id → 两步太麻烦，
+// 真机上她 33 次 fish_world 调用里一次 sticker-send 都没发。改成一步。
+test('sticker-send 给 use 会自己挑一张再发（一步发图，能红）', async () => {
+  const { resetState } = await import('../lib/sticker-guard.mjs')
+  resetState('private:10000001')
+  let pickedUse = null
+  let sentId = null
+  const { tool } = buildTool({
+    stickers: {
+      activity: () => 'lively',
+      pickForReply: ({ use }) => {
+        pickedUse = use
+        return { ok: true, id: 'stk_pick', anchor: { use, role: '通用' } }
+      },
+      send: async (qq, chat, id) => {
+        sentId = id
+        return { ok: true, dryRun: false }
+      },
+    },
+  })
+  const r = await tool.execute({ action: 'sticker-send', use: '夸一句' }, { agent: { sessionId: 's1' } })
+  assert.equal(r.ok, true, JSON.stringify(r))
+  assert.equal(pickedUse, '夸一句', '应当拿 use 去 pickForReply 挑图')
+  assert.equal(sentId, 'stk_pick', '应当把挑到的 id 交给 send')
+})
+
+test('sticker-send 既没 id 也没 use → 明说缺参数，不假成功', async () => {
+  const { resetState } = await import('../lib/sticker-guard.mjs')
+  resetState('private:10000001')
+  const { tool } = buildTool({
+    stickers: { activity: () => 'lively', pickForReply: () => ({ ok: false }), send: async () => ({ ok: true }) },
+  })
+  const r = await tool.execute({ action: 'sticker-send' }, { agent: { sessionId: 's1' } })
+  assert.equal(r.ok, false)
+  assert.match(String(r.error || ''), /use|id/)
+})
+
+// 2026-12-05：真机发 625MB 视频时，桥拒收后的 receipt 含 NaN/undefined/Buffer，
+// 宿主报「tool fish_world returned invalid output: value is not lossless JSON」→ 她反复重试。
+// 现在 send 的 receipt 过 jsonSafe，必须能 JSON 往返、不留 NaN/Buffer/undefined。
+test('send 的 receipt 含 NaN/Buffer/undefined 也能无损 JSON 返回（能红）', async () => {
+  const { tool } = buildTool({
+    qq: {
+      sendImage: async () => ({
+        ok: true,
+        sent: [{ kind: 'image', id: '1' }],
+        bytes: NaN,
+        buf: Buffer.from('x'),
+        extra: undefined,
+      }),
+    },
+  })
+  const r = await tool.execute({ action: 'send', image: '鱼的世界/鱼的产出/大文件.mp4' }, { agent: { sessionId: 's1' } })
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 120))
+  // 能真正 JSON 往返（不抛）
+  const round = JSON.parse(JSON.stringify(r))
+  assert.equal(round.receipt.bytes, null, 'NaN 必须降级成 null')
+  assert.equal(round.receipt.buf, '<buffer 1B>', 'Buffer 必须降级成占位')
+  assert.equal('extra' in round.receipt, false, 'undefined 字段要丢掉')
+})
