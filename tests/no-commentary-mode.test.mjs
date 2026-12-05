@@ -11,9 +11,18 @@
 // 本文件验的是**第二层**（第一层在 persona 里，用 grep 验）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 import { detectAiEcho, stripCommentary } from '../lib/ai-echo-filter.mjs'
+
+// ★ A2（2026-12-05）：人设拆成三份（default / rules / bans）⇒「人设」= 三份合并，内容逐字没变。
+const PERSONA_DIR = 'D:/DSH-home/fish-world-personas'
+function personaText() {
+  return ['default.md', 'rules.md', 'bans.md']
+    .map((f) => { const p = PERSONA_DIR + '/' + f; return existsSync(p) ? readFileSync(p, 'utf8') : '' })
+    .filter(Boolean)
+    .join('\n\n')
+}
 
 // ══════════ a-e 回放（主人给的三段真机现象）══════════
 
@@ -150,7 +159,7 @@ test('「这段/这句」要带评点动词才算', () => {
 // ══════════ 提示词层：只做正向锚定，不写禁词 ══════════
 
 test('★★ 提示词里有正向锚定（按新卡口径）', () => {
-  const persona = readFileSync('D:/DSH-home/fish-world-personas/default.md', 'utf8')
+  const persona = personaText()
   // ★ 2026-12-02 主人拍板「以新卡为准」：旧卡的三条（往下推/回应的是人/换口气）不在新卡里，
   //   判据改成新卡实际有的正向锚定。
   assert.match(persona, /能接就接，接不住就直说/, '要有「能接就接」')
@@ -159,7 +168,7 @@ test('★★ 提示词里有正向锚定（按新卡口径）', () => {
 })
 
 test('★★ 提示词里不许出现禁词清单（黑名单节除外）', () => {
-  const raw = readFileSync('D:/DSH-home/fish-world-personas/default.md', 'utf8')
+  const raw = personaText()
   // ★ 2026-12-02 以新卡为准：新卡自带「AI 味黑名单」节 ⇒ 剔除该节后再查。
   const persona = raw.replace(/AI 味黑名单[\s\S]*?(?=\n[一二三四五六七八九十]+、|\n##|$)/, '')
   const forbidden = [
@@ -178,7 +187,7 @@ test('★★ 提示词里不许出现禁词清单（黑名单节除外）', () =
 
 test('★★ 过滤器清单不在任何人设/提示词文件里', () => {
   // 反向确认：ai-echo-filter 的正则源串不该出现在 persona 里
-  const persona = readFileSync('D:/DSH-home/fish-world-personas/default.md', 'utf8')
+  const persona = personaText()
   const src = readFileSync('lib/ai-echo-filter.mjs', 'utf8')
   // 抽几个特征串
   const marks = ['通篇|整篇|全文', '只有(?:[^，。！？]{1,20})那句是真的', '我(?:在|是在)(?:先|又|老是|总是)']

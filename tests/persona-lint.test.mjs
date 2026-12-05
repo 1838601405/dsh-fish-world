@@ -9,7 +9,19 @@ import test from 'node:test'
 const HOME = process.env.DSH_HOME || join(os.homedir(), 'DSH-home')
 const FILE = join(HOME, 'fish-world-personas', 'default.md')
 const exists = existsSync(FILE)
-const text = exists ? readFileSync(FILE, 'utf8').replace(/\r/g, '') : ''
+// ★ A2（2026-12-05）：人设卡拆成三份（default / rules / bans），「人设」= 三份之和。
+//   这里读合并后的文本，断言强度不变（内容一条没少，只是分布变了）。
+function readPersona() {
+  if (!exists) return ''
+  return ['default.md', 'rules.md', 'bans.md']
+    .map((f) => {
+      const p = join(HOME, 'fish-world-personas', f)
+      return existsSync(p) ? readFileSync(p, 'utf8').replace(/\r/g, '') : ''
+    })
+    .filter(Boolean)
+    .join('\n\n')
+}
+const text = exists ? readPersona() : ''
 
 test('人设卡存在且能读到', { skip: exists ? false : '本机没有 default.md，跳过' }, () => {
   assert.ok(exists, '找不到 ' + FILE)
