@@ -12,6 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildEcosystemTool } from '../lib/tool.mjs'
+import { createToolCatalog } from '../lib/tool-catalog.mjs'
 
 /** remember 会真的落盘：给它一个临时家，别写进本机真实的记忆库。 */
 const MEMORY_HOME = mkdtempSync(join(tmpdir(), 'fw-mem-smoke-'))
@@ -156,6 +157,9 @@ function buildTool(overrides = {}) {
       run: async (args) => ({ ok: true, op: args.op, content: '视频自检正常', durationMs: 1 }),
     },
     imageRefs: async () => [],
+    // ★ A13/A14：工具目录（探测走桩，不真跑 python）+ 抠图桩，让 tools/tool-info/cutout 走通实现。
+    toolCatalog: createToolCatalog({ probe: () => ({ ok: true, detail: '' }) }),
+    cutout: { run: async () => ({ ok: true, content: '抠图完成（桩）' }) },
   }
   return { tool: buildEcosystemTool({ ...base, webResearch: FAKE_WEB_RESEARCH, ...overrides }), audits }
 }
@@ -190,6 +194,10 @@ const ARGS = {
   video: { op: 'health' },
   remember: { text: '冒烟测试写下的一条记忆' },
   'web-research': { query: '冒烟测试查一下' },
+  tools: {},
+  'tool-info': { id: 'cutout' },
+  'tool-install': { id: 'cutout' },
+  cutout: { input: '素材/图.png' },
 }
 
 const ACTIONS = [
@@ -200,6 +208,7 @@ const ACTIONS = [
   'qzone-status', 'qzone-feeds', 'qzone-comments', 'qzone-post', 'qzone-diary', 'qzone-like',
   'qzone-comment', 'qzone-reply', 'astrbot-tools', 'astrbot-tool', 'qqagent-tools', 'qqagent-tool',
   'video', 'web-research',
+  'tools', 'tool-info', 'tool-install', 'cutout',
 ]
 
 // 服务齐全时允许失败的动作：每一条都要写清「为什么它可以失败」。
@@ -207,7 +216,10 @@ const ACTIONS = [
 // （doctor 曾经在这里：它读真实 profile，测试副本没 link 进去必然报接线异常。
 //  现在 doctor 把「体检跑完」与「体检结论」分成 ok / healthy 两件事，ok 恒为 true，
 //  所以它不再需要豁免。）
-const ALLOW_FAIL = new Set([])
+const ALLOW_FAIL = new Set([
+  // tool-install 不带 confirm 时应返回 needConfirm（策略要求确认）——那是走到了实现、不是没分支。
+  'tool-install',
+])
 
 for (const action of ACTIONS) {
   test(`冒烟：${action} 走到了实现，不是「未知 action」`, async () => {
