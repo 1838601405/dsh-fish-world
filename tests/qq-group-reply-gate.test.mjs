@@ -51,3 +51,25 @@ test('判据③：私聊一律算找她（不受群闸影响）', () => {
   const r = inbox()._shouldReplyForTest
   assert.equal(r({ text: '嗯', parts: [] }, { kind: 'private', chatKey: 'private:2' }, SELF), true)
 })
+
+test('判据④：话题续接 —— 她刚说过话，接着聊就回（不再等攒够条数）', () => {
+  const box = inbox()
+  const r = box._shouldReplyForTest
+  const target = { kind: 'group', chatKey: 'group:1', mode: 'normal' } // normal = 每 3 条
+  // 第一次：没说过话、没点名 → 第 1 条不回
+  assert.equal(r({ text: '第一条无关', parts: [] }, target, SELF), false)
+  // 模拟她刚在这个群说过话
+  box._markSpokeForTest('group:1')
+  // 紧接着有人接话 → 必须回（这就是「话题没结束要跟上」）
+  assert.equal(r({ text: '接着说这个', parts: [] }, target, SELF), true,
+    '她刚说过话、对方接着聊 ⇒ 必须接，不能因为没攒够 3 条就不理')
+})
+
+test('判据⑤：话题续接有窗口 —— 她很久没说话就回到攒批口径', () => {
+  const box = inbox()
+  const r = box._shouldReplyForTest
+  const target = { kind: 'group', chatKey: 'group:1', mode: 'normal' }
+  box._markSpokeForTest('group:1', Date.now() - 10 * 60 * 1000) // 10 分钟前说过
+  assert.equal(r({ text: '很久以后的无关话', parts: [] }, target, SELF), false,
+    '超出续接窗口应回到攒批（否则等于永远全回）')
+})

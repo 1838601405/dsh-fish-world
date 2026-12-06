@@ -247,7 +247,7 @@ test('id 可读且不撞（同一天连发 200 个不重复）', () => {
   const set = new Set()
   for (let i = 0; i < 200; i++) set.add(newTicketId(now + i))
   assert.equal(set.size, 200)
-  for (const id of set) assert.match(id, /^GD-2026\d{4}-[a-z0-9]{4}$/)
+  for (const id of set) assert.match(id, /^GD-2026\d{4}-[a-z0-9]{6}$/)
 })
 
 test('sourceKeyOf：私聊与日记的键形状不同，不会互相误判', () => {
