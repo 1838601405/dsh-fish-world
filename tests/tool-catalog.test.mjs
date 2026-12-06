@@ -117,3 +117,28 @@ test('判据11：summaryLine 列出工具名，空清单返回空串（不改既
   const c2 = createToolCatalog({ catalogPath: join(tmpdir(), 'nope-none.json'), probe: () => ({ ok: true }) })
   assert.equal(c2.summaryLine(), '')
 })
+
+test('判据12：摘要带「听到什么用哪个」的触发表（冷启动能找到 cutout）', () => {
+  const withTrigger = {
+    version: 1,
+    tools: [
+      { id: 'cutout', name: '抠图', summary: 's', kind: 'python', needs: [], trigger: '抠图/去背景', example: 'fish_world action=cutout' },
+    ],
+  }
+  const { d, p } = tmpCatalog(withTrigger)
+  try {
+    const c = createToolCatalog({ catalogPath: p, probe: () => ({ ok: true }) })
+    const line = c.summaryLine()
+    // 反例：把 triggers 那段删掉 ⇒ 找不到「听到这些就用对应工具」，本 test 红
+    assert.match(line, /听到这些就用对应工具/, '要有触发场景段')
+    assert.match(line, /抠图\/去背景→cutout/, '说法要映射到动作名')
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('判据12：真实清单里 cutout 带 trigger（她能对上「帮我抠这张图」）', () => {
+  const real = fileURLToPath(new URL('../data/工具清单.json', import.meta.url))
+  const j = JSON.parse(readFileSync(real, 'utf8'))
+  const cutout = j.tools.find((t) => t.id === 'cutout')
+  assert.ok(cutout, '清单里要有 cutout')
+  assert.match(String(cutout.trigger || ''), /抠图/, 'cutout 要带「抠图」触发词')
+})
