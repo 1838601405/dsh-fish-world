@@ -1,6 +1,8 @@
 # Changelog
 
-## 未发布
+## 0.73.0 (2026-12-06)
+
+- 本次发版（2026-12-06）：① 语气词平衡——整段一个语气词都没有会像报告，fish-tone 兜一层确定性：干巴就补 1 个、句尾堆叠收敛到 ≤1/句，代码/数字/路径不碰（`dsh-fish-tone` A4 §二④）。② 检索前 Edge 保活——`tools/multi-search.mjs` 先探 `127.0.0.1:9222`，没起就后台最小化拉起已登录 profile 的 Edge 再连，拉不起来明确报「通道未就绪」不再静默全空（A7）。③ 平台页补微信/抖音两个入口（只读状态卡，A10）。④ 鱼「做个图」`make-image`（HTML→无头 Edge→PNG）+ 群聊可绑会话（含群会话受限工具白名单：群里只放做图/表情/检索/发回本群，pwsh/写文件/发任意文件一律拒）+ 群里没点名不逐条回（A11）。⑤ 鱼的收藏标签太多就杂——默认只露常用前 8 个 +「更多/收起」。
 
 - 心情内置（2026-11-24）：把 `dsh-feiyu-mood` 的判断 + 衰减 + 时间线搬进 `lib/mood.mjs`——数据落 `鱼的状态/心理/心情.json`，硬上限 200KB / 时间线 14 天 / 每天 24 条，写入即裁剪（上游 state.json 无上限涨到 2MB 正是要治的病）；每轮用宿主模型判断涨跌、按半衰期定时回稳。旧 `state.json` 首次一次性迁进，`pickBestLegacyMood` 与面板同一个 best 口径（迁移前后显示值一致）。`dsh-feiyu-mood` 从必需依赖改为 `inlined`（自提供、体检算就位不报红），能力归鱼世界、上游落成 `absorbed`（可退役、不再算重复项）。判据 `tests/mood.test.mjs` + `tests/mood-env.test.mjs`，来历见 `docs/inlined.md`（原 dsh-feiyu-mood 为 MIT，内容并入 `THIRD-PARTY-NOTICES.md`）。
 - 对人的记录面板（2026-11-24）：`GET /dsh-fish-world/world/person-records` 一并回 `timeoutSec` 与站点白名单——铁律④「配置里能改的，面板就要看得见、改得动」；缺这两个字段时超时 / 白名单就是摆设。判据 `tests/http.test.mjs` +1。

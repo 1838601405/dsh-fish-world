@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const LIB = 'E:/WhaleGirl/flutter/lib'
-const KIT = path.join(LIB, 'fish', 'ui_kit')
+const KIT = path.join(LIB, 'features', 'ui_kit')
 const TOKENS = path.join(LIB, 'theme', 'whale_tokens.dart')
 const reds = []
 const warns = []
