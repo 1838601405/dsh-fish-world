@@ -103,3 +103,17 @@ test('判据5：真清单 data/工具清单.json 无本机绝对路径', () => {
 test('tokenize：尊重引号，不按空格硬切', () => {
   assert.deepEqual(tokenize('python -m pip install --user "rembg[cpu]"'), ['python', '-m', 'pip', 'install', '--user', 'rembg[cpu]'])
 })
+
+test('判据11：summaryLine 列出工具名，空清单返回空串（不改既有 prompt）', () => {
+  const { d, p } = tmpCatalog(CATALOG)
+  try {
+    const c = createToolCatalog({ catalogPath: p, probe: () => ({ ok: true }) })
+    const line = c.summaryLine()
+    assert.match(line, /你可以用这些工具/)
+    assert.match(line, /抠图\(cutout\)/)
+    assert.match(line, /action=tools/)
+  } finally { rmSync(d, { recursive: true, force: true }) }
+  // 清单坏 → 空串
+  const c2 = createToolCatalog({ catalogPath: join(tmpdir(), 'nope-none.json'), probe: () => ({ ok: true }) })
+  assert.equal(c2.summaryLine(), '')
+})
