@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "id": "cutout",
+      "name": "抠图",
+      "summary": "把图抠成透明底 PNG",
+      "kind": "python",
+      "needs": [{ "type": "python-pkg", "name": "rembg" }],
+      "install": { "windows": "python -m pip install --user rembg", "note": "u2net 模型约 176MB，首次运行需准备（不自动下）" },
+      "use": { "action": "cutout", "params": ["input", "output", "model"] },
+      "example": "fish_world action=cutout input=\"素材/图.png\"",
+      "since": "0.74.0",
+      "docs": "docs/工具/cutout.md"
+    },
+    {
+      "id": "make-image",
+      "name": "做图",
+      "summary": "写 HTML/CSS → 渲染成 PNG 信息图/卡片",
+      "kind": "builtin",
+      "needs": [],
+      "use": { "action": "make-image", "params": ["html", "width", "height", "name"] },
+      "example": "fish_world action=make-image html=\"<h1>你好</h1>\" width=800 height=400 name=图.png",
+      "since": "0.73.0"
+    },
+    {
+      "id": "video",
+      "name": "视频",
+      "summary": "剪辑 / 转码 / 抽帧 / 转 GIF / 烧字幕",
+      "kind": "builtin",
+      "needs": [],
+      "use": { "action": "video", "params": ["op", "input", "output"] },
+      "example": "fish_world action=video op=probe input=\"素材/片段.mp4\"",
+      "since": "0.70.0"
+    },
+    {
+      "id": "web-research",
+      "name": "多平台调研",
+      "summary": "一次查多个平台，拿标题 + 摘要 + 出处",
+      "kind": "builtin",
+      "needs": [],
+      "use": { "action": "web-research", "params": ["query", "platforms"] },
+      "example": "fish_world action=web-research query=\"DeepSeek 是什么\"",
+      "since": "0.73.0"
+    },
+    {
+      "id": "send-file",
+      "name": "发文件",
+      "summary": "把本机文件通过 QQ 发出去",
+      "kind": "builtin",
+      "needs": [],
+      "use": { "action": "send-file", "params": ["path", "name"] },
+      "example": "fish_world action=send-file path=\"鱼的产出/图.png\"",
+      "since": "0.72.0"
+    },
+    {
+      "id": "transcribe",
+      "name": "长音频转写",
+      "summary": "长音频分段转文字（第二批，动作尚未接入）",
+      "kind": "python",
+      "needs": [{ "type": "python-pkg", "name": "sherpa_onnx" }],
+      "install": { "windows": "python -m pip install --user sherpa-onnx", "note": "第二批，动作未接入" },
+      "use": { "action": "transcribe", "params": ["input", "chunkSec"] },
+      "example": "fish_world action=transcribe input=\"素材/音频.m4a\"",
+      "since": "0.74.0",
+      "docs": "docs/工具/transcribe.md"
+    }
+  ]
+}
