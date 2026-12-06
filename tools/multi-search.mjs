@@ -14,22 +14,30 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 // ★ A7（2026-12-06）：Edge 保活。检索前先探 127.0.0.1:9222；没起就用指定的已登录 profile
 //   后台最小化拉起 Edge，再连。★ 拉不起来 ⇒ 明确报「通道未就绪」，绝不静默全空。
 const PORT = Number(process.env.MULTI_SEARCH_PORT || 9222)
 // 已登录知乎/小红书/抖音的专用 profile（主人 2026-12-06 指定）。
 const PROFILE = process.env.MULTI_SEARCH_PROFILE || 'D:\\大肥鱼\\_edge-search-profile'
-const EDGE_OVERRIDE = process.env.MULTI_SEARCH_EDGE || ''
 // 拉起后等调试端口就绪的上限（ms）。测试可调小。
 const PROBE_MS = Math.max(500, Number(process.env.MULTI_SEARCH_PROBE_MS || 15000))
 const CDP = process.env.MULTI_SEARCH_CDP || `http://127.0.0.1:${PORT}`
 
-/** 找 Edge（msedge.exe）：显式环境变量优先，其次常见安装路径。 */
-function findEdge() {
+/**
+ * 找 Edge（msedge.exe）。
+ * ★ 显式覆盖（MULTI_SEARCH_EDGE）是「这台机器就用它」：给了就必须是它；不存在 → 如实返回空，
+ *   **绝不回退**到机器上别的 Edge —— 否则「测拉不起来」会偷偷用真 Edge 去跑，profile 指到坏盘
+ *   还会弹 Windows 原生模态框、留下残留进程。env 每次调用现读，方便单测。
+ */
+export function findEdge() {
+  const override = String(process.env.MULTI_SEARCH_EDGE || '').trim()
+  if (override) {
+    try { return existsSync(override) ? override : '' } catch { return '' }
+  }
   const cands = []
   const push = (p) => { if (p && !cands.includes(p)) cands.push(p) }
-  push(EDGE_OVERRIDE)
   const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'
   const pf = process.env['ProgramFiles'] || 'C:\\Program Files'
   const local = process.env['LOCALAPPDATA'] || ''
@@ -37,7 +45,6 @@ function findEdge() {
   push(join(pf, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
   if (local) push(join(local, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
   for (const c of cands) { try { if (c && existsSync(c)) return c } catch {} }
-  // 显式给了覆盖路径但不存在 → 如实返回空（测试「改坏路径」用得到）
   return ''
 }
 
@@ -61,7 +68,8 @@ async function ensureCDP() {
   // 没起 → 拉起 Edge（独立 profile、不碰日常浏览器、后台最小化）
   const edge = findEdge()
   if (!edge) {
-    return { error: '找不到 Edge（msedge.exe）' + (EDGE_OVERRIDE ? `：指定的 ${EDGE_OVERRIDE} 不存在` : '') }
+    const ov = String(process.env.MULTI_SEARCH_EDGE || '').trim()
+    return { error: '找不到 Edge（msedge.exe）' + (ov ? `：指定的 ${ov} 不存在` : '') }
   }
   try {
     const child = spawn(edge, [
@@ -353,4 +361,10 @@ async function main() {
   }
 }
 
-main().catch((error) => { console.error('multi-search 失败:', error.message || error); process.exit(1) })
+// 只有「直接当脚本跑」才执行 main；被 import（单测拿 findEdge）时不跑。
+const __isMain = (() => {
+  try { return import.meta.url === pathToFileURL(process.argv[1] || '').href } catch { return false }
+})()
+if (__isMain) {
+  main().catch((error) => { console.error('multi-search 失败:', error.message || error); process.exit(1) })
+}
