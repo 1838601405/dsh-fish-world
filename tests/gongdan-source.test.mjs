@@ -102,3 +102,7 @@ test('判据8（模块侧）：默认 sourceDir 为空 → 不启用外部真源
 test('titleFallback：没标题行就用文件名', () => {
   assert.equal(titleFallback('没有标题\n正文', '工单-某-20261206'), '工单-某-20261206')
 })
+
+test('titleFallback：行首有 BOM 也能剥掉 `# 工单：` 前缀（真机踩过的坑）', () => {
+  assert.equal(titleFallback('\uFEFF# 工单：说话流程收口 · 2026-12-05', 'x'), '说话流程收口 · 2026-12-05')
+})
