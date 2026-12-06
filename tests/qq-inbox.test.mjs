@@ -1,4 +1,4 @@
-﻿// QQ 聊天窗口：授权目标（chats.json）、按目标收信、攒批再回、回话发回原会话。
+// QQ 聊天窗口：授权目标（chats.json）、按目标收信、攒批再回、回话发回原会话。
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -846,7 +846,7 @@ test('「没说完」判定：收在逗号/省略号/语气词或很短都算没
   }
 })
 
-test('群聊旁听只落存储，不进对话上下文', async () => {
+test('群聊也摆现场（她要看懂上下文），但不含她自己的话', async () => {
   const clock = fakeClock()
   const world = worldWith(bindWorkspace(), '10000001', 'session-owner-14')
   world.updateChats([{ chatKey: 'group:20002', sessionId: 'session-grouproom14' }])
@@ -870,9 +870,9 @@ test('群聊旁听只落存储，不进对话上下文', async () => {
   await fx.inbox.tick()
   assert.equal(fx.delivered.length, 1)
   const text = fx.delivered[0].text
-  assert.equal(text.includes('此刻群里的现场'), false, '旁听不摆进上下文')
-  assert.equal(text.includes('今晚那个副本还去吗'), false, '旁听内容不进上下文')
-  assert.equal(text.includes('八点集合'), false)
+  assert.equal(text.includes('群里还有别人在聊'), true, '群聊要摆现场，否则答非所问')
+  assert.equal(text.includes('今晚那个副本还去吗'), true, '前面别人的话要进现场')
+  assert.equal(text.includes('八点集合'), true)
   assert.equal(text.includes('我看情况'), false, '鱼自己说的话不算现场')
   assert.equal(fx.delivered[0].count, 1, '只有 @ 的那条进这一批')
 })
