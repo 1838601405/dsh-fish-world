@@ -11,8 +11,81 @@
 // 输出：文本（给人看）或 --json（给机器读）。
 // 注意：小红书/抖音未登录时大多抓不到（登录墙/反爬）——如实标「未登录拿不到」，别编。
 import http from 'node:http'
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 
-const CDP = process.env.MULTI_SEARCH_CDP || 'http://[::1]:9222'
+// ★ A7（2026-12-06）：Edge 保活。检索前先探 127.0.0.1:9222；没起就用指定的已登录 profile
+//   后台最小化拉起 Edge，再连。★ 拉不起来 ⇒ 明确报「通道未就绪」，绝不静默全空。
+const PORT = Number(process.env.MULTI_SEARCH_PORT || 9222)
+// 已登录知乎/小红书/抖音的专用 profile（主人 2026-12-06 指定）。
+const PROFILE = process.env.MULTI_SEARCH_PROFILE || 'D:\\大肥鱼\\_edge-search-profile'
+const EDGE_OVERRIDE = process.env.MULTI_SEARCH_EDGE || ''
+// 拉起后等调试端口就绪的上限（ms）。测试可调小。
+const PROBE_MS = Math.max(500, Number(process.env.MULTI_SEARCH_PROBE_MS || 15000))
+const CDP = process.env.MULTI_SEARCH_CDP || `http://127.0.0.1:${PORT}`
+
+/** 找 Edge（msedge.exe）：显式环境变量优先，其次常见安装路径。 */
+function findEdge() {
+  const cands = []
+  const push = (p) => { if (p && !cands.includes(p)) cands.push(p) }
+  push(EDGE_OVERRIDE)
+  const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'
+  const pf = process.env['ProgramFiles'] || 'C:\\Program Files'
+  const local = process.env['LOCALAPPDATA'] || ''
+  push(join(pf86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
+  push(join(pf, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
+  if (local) push(join(local, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
+  for (const c of cands) { try { if (c && existsSync(c)) return c } catch {} }
+  // 显式给了覆盖路径但不存在 → 如实返回空（测试「改坏路径」用得到）
+  return ''
+}
+
+/**
+ * 确保有一个可连的 CDP 端点：先探；探不到就后台最小化拉起 Edge，再轮询等它起来。
+ * @returns {Promise<{version?:object, launched?:boolean, error?:string}>}
+ */
+async function ensureCDP() {
+  const bases = [CDP, `http://127.0.0.1:${PORT}`]
+  // 只有默认端口才补 [::1]/127.0.0.1 的 9222 兜底；测试用别的端口时不许被 9222 兜住（否则测试不隔离）。
+  if (PORT === 9222) bases.push('http://[::1]:9222')
+  const probe = async () => {
+    for (const base of bases) {
+      try { const v = await getJson(base + '/json/version'); if (v && v.webSocketDebuggerUrl) return v } catch {}
+    }
+    return null
+  }
+  let version = await probe()
+  if (version) return { version, launched: false }
+
+  // 没起 → 拉起 Edge（独立 profile、不碰日常浏览器、后台最小化）
+  const edge = findEdge()
+  if (!edge) {
+    return { error: '找不到 Edge（msedge.exe）' + (EDGE_OVERRIDE ? `：指定的 ${EDGE_OVERRIDE} 不存在` : '') }
+  }
+  try {
+    const child = spawn(edge, [
+      `--remote-debugging-port=${PORT}`,
+      `--user-data-dir=${PROFILE}`,
+      '--no-first-run', '--no-default-browser-check',
+      '--start-minimized',
+      'about:blank',
+    ], { detached: true, stdio: 'ignore', windowsHide: true })
+    child.on('error', () => {})
+    child.unref()
+  } catch (e) {
+    return { error: `拉不起 Edge（profile=${PROFILE}）：` + String(e?.message || e) }
+  }
+  // 轮询等调试端口就绪
+  const deadline = Date.now() + PROBE_MS
+  while (Date.now() < deadline) {
+    await sleep(400)
+    version = await probe()
+    if (version) return { version, launched: true }
+  }
+  return { error: `拉起后 ${Math.round(PROBE_MS / 1000)}s 内调试端口（127.0.0.1:${PORT}）没就绪（profile=${PROFILE}）` }
+}
+
 const PLATFORMS = {
   zhihu: {
     name: '知乎',
@@ -235,16 +308,19 @@ async function main() {
     console.error('用法: node tools/multi-search.mjs --query "关键词" [--per 10] [--platforms zhihu,bili,xhs,douyin,web] [--json]')
     process.exit(2)
   }
-  // 找可连的 CDP 端点
-  let version = null
-  for (const base of [CDP, 'http://[::1]:9222', 'http://127.0.0.1:9222', 'http://127.0.0.1:9223']) {
-    try { version = await getJson(base + '/json/version'); if (version) { console.error('[CDP] ' + version.Browser + ' @ ' + base); break } } catch {}
-  }
-  if (!version) {
-    console.error('没有可连的 CDP 端点。先起一个带调试端口的 Edge：')
-    console.error('  msedge --remote-debugging-port=9222 --user-data-dir=D:\\大肥鱼\\_edge-search-profile about:blank')
+  // ★ A7：确保检索通道就绪（探 9222 → 没起就后台拉起已登录 profile 的 Edge，再连）
+  const ready = await ensureCDP()
+  if (!ready.version) {
+    const msg = '通道未就绪：' + (ready.error || '连不上调试端口')
+    if (args.json) {
+      console.log(JSON.stringify({ query: args.query, per: args.per, ok: false, error: msg, results: [] }, null, 2))
+      return
+    }
+    console.error(msg)
     process.exit(1)
   }
+  const version = ready.version
+  console.error('[CDP] ' + (version.Browser || 'Edge') + (ready.launched ? '（已自动拉起）' : ''))
   // 直接用 CDP 返回的 ws 地址（Edge 可能监听 [::1] 或 127.0.0.1，别自己改协议串）
   const wsUrl = String(version.webSocketDebuggerUrl || '')
   const conn = connect(wsUrl)
