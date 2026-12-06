@@ -232,4 +232,38 @@ test('生产默认 fileFirst=true（不显式关就优先读文件）', () => {
   const src = readFileSync('lib/bridge-undelivered.mjs', 'utf8')
   assert.match(src, /fileFirst = true/, '默认值必须是 true')
   assert.match(src, /const file = fileFirst \? resolveStateFile\(\) : ''/, '要真的按开关走')
+  // A16（2026-12-07）：文件「带队列字段」时仍直接信文件（fileFirst 语义不变）；
+  // 只有「文件里没有队列字段」才回退问桥（否则面板待投永远 0）。
+  assert.match(src, /fromFile\.supportsQueue\) return fromFile/, '带队列字段的文件要直接返回')
+})
+
+// ─────────────── A16（2026-12-07）：桥只给「待投」计数时的面板链路 ───────────────
+
+test('A16：桥状态文件只有水位、没有队列字段 ⇒ 回退问桥 /state 的 待投（不再死显示 0）', async () => {
+  // 造一个「只有上次/已转」的状态文件（桥 1.6.7 真实形态），断言还会去问 HTTP
+  const { mkdtempSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const d = mkdtempSync(join(tmpdir(), 'a16-'))
+  const stateFile = join(d, 'qq-bridge-state.json')
+  writeFileSync(stateFile, JSON.stringify({ 上次: { 'private:1': 123 }, 已转: ['a'] }), 'utf8')
+  let asked = 0
+  const client = createBridgeUndelivered({
+    stateFile,
+    baseUrl: 'http://127.0.0.1:1234',
+    fetchJson: async (url) => {
+      asked += 1
+      assert.match(url, /\/dsh-qq-bridge\/state$/)
+      return { ok: true, 待投: 3 }
+    },
+  })
+  const s = await client.status()
+  assert.equal(asked, 1, '★ 文件没有队列字段时必须回退问桥（否则面板永远 0）')
+  assert.equal(s.count, 3, '待投计数要透出到面板')
+  assert.equal(s.supportsQueue, true, '有 待投 就算支持队列')
+})
+
+test('A16：桥有 /redeliver 路由（一键补投按钮有接口可打）', () => {
+  assert.match(codeOnly, /路由前缀\}\/redeliver/, '桥要注册 /redeliver 路由')
+  assert.match(codeOnly, /快跑一次\(200\)/, '一键补投要立刻催一跳')
 })
