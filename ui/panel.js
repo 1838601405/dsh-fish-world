@@ -206,6 +206,14 @@
     doctorUpdateMsg: null,
     doctorStorage: null,
     doctorStorageBusy: false,
+    // 会话体积（A22）：宿主会话文件会长到几十 MB，这一张卡让人看见谁在吃盘。
+    // 只读统计，不 spawn 任何东西（归档是另一个按钮，走 /sessions/archive 的 dry-run → confirm）。
+    sessionUsage: null,
+    sessionUsageBusy: false,
+    sessionArchive: null,
+    sessionArchiveBusy: false,
+    sessionArchiveConfirm: false,
+    sessionArchiveMsg: null,
     profile: null,
     persona: null,
     // 角色卡正文编辑层开着没有：重绘时也据此防重入（编辑层挂在 body 上，不在 #app 里）。
@@ -3360,6 +3368,101 @@
       naturalHeight: true,
       body: hubScopeChildren(),
     })
+    // 会话体积（A22）：宿主会话文件会长到几十 MB，这一张卡回答「谁在吃盘、要不要搬」。
+    // 只读统计不 spawn；归档按钮先 dry-run 再确认，且只搬不删。
+    var usage = state.sessionUsage
+    var usageBody = []
+    if (state.errors.sessionUsage) {
+      usageBody.push(statusLine('读取失败：' + state.errors.sessionUsage, 'error'))
+    }
+    if (!usage) {
+      usageBody.push(state.sessionUsageBusy ? statusLine('统计中…') : emptyState('还没统计过会话体积。'))
+    } else {
+      var totalMb = Math.round((Number(usage.total && usage.total.bytes) || 0) / 1048576 * 10) / 10
+      usageBody.push(numRow('会话总数', String((usage.total && usage.total.count) || 0)))
+      usageBody.push(numRow('占用合计', totalMb + ' MB'))
+      var warnMb = usage.warnMb || Math.round((usage.warnBytes || 0) / 1048576)
+      // Top5：一行一个，右侧是体积。超阈值的单独标红（工单判据：单会话 >30MB 要提示）。
+      var topRows = (usage.top || [])
+      if (!topRows.length) usageBody.push(emptyState('没有可统计的会话。'))
+      else {
+        usageBody.push(h('p', { class: 'fw-card-note', text: '体积前 ' + topRows.length + ' 名（超过 ' + warnMb + ' MB 会标出来）：' }))
+        topRows.forEach(function (row) {
+          var mb = Math.round((Number(row.bytes) || 0) / 1048576 * 10) / 10
+          var over = (Number(row.bytes) || 0) > (Number(usage.warnBytes) || 0)
+          var label = row.title ? row.title : shortSession(String(row.id || ''))
+          usageBody.push(h('div', { class: 'fw-row' }, [
+            h('span', { class: 'fw-row-label', title: String(row.id || ''), text: label }),
+            over
+              ? statusDot(mb + ' MB · 偏大', 'warn')
+              : h('span', { class: 'fw-row-value', text: mb + ' MB' }),
+          ]))
+        })
+      }
+      var overList = usage.warn || []
+      if (overList.length) {
+        usageBody.push(statusLine(
+          overList.length + ' 个会话超过 ' + warnMb + ' MB：' + overList.map(function (x) {
+            return (x.title || shortSession(String(x.id || ''))) + '（' + (Math.round((Number(x.bytes) || 0) / 1048576 * 10) / 10) + ' MB）'
+          }).join('、'),
+          'warn',
+        ))
+      }
+    }
+    // 归档：两步。先看清单，再确认。
+    var plan = state.sessionArchive
+    var archiveMsg = state.sessionArchiveMsg
+    if (archiveMsg) usageBody.push(statusLine(archiveMsg.text, archiveMsg.tone))
+    if (plan && plan.data) {
+      var cand = plan.data.candidates || []
+      if (!cand.length) {
+        usageBody.push(statusLine('没有符合「久未活动」的会话可搬。', ''))
+      } else {
+        usageBody.push(h('p', { class: 'fw-card-note', text: '将要搬走 ' + cand.length + ' 个（只搬不删，可恢复）：' }))
+        cand.slice(0, 10).forEach(function (item) {
+          usageBody.push(h('div', { class: 'fw-row' }, [
+            h('span', { class: 'fw-row-label', text: item.title || shortSession(String(item.id || '')) }),
+            h('span', { class: 'fw-row-value', text: (Math.round((Number(item.mb) || 0) * 10) / 10) + ' MB' }),
+          ]))
+        })
+        if (state.sessionArchiveConfirm) {
+          usageBody.push(statusLine('再点一次「确认搬走」才会真的动文件。', 'warn'))
+          usageBody.push(quietButton('确认搬走', function () { runSessionArchiveNow() }))
+        } else {
+          usageBody.push(quietButton('确认搬走', function () { state.sessionArchiveConfirm = true; render() }))
+        }
+        usageBody.push(ghostButton('取消', function () {
+          state.sessionArchive = null
+          state.sessionArchiveConfirm = false
+          render()
+        }))
+      }
+    }
+    var usageButtons = [
+      quietButton(state.sessionUsageBusy ? '统计中…' : '统计体积', function () {
+        if (state.sessionUsageBusy) return
+        loadSessionUsage()
+      }),
+    ]
+    if (!plan) {
+      usageButtons.push(ghostButton(state.sessionArchiveBusy ? '生成中…' : '归档久未活动会话', function () {
+        if (state.sessionArchiveBusy) return
+        loadSessionArchivePlan()
+      }))
+    }
+    usageBody.push(h('div', { class: 'fw-card-actions' }, usageButtons))
+
+    entries.push({
+      key: 'session-usage',
+      title: '会话体积',
+      note: usage
+        ? (Math.round((Number(usage.total && usage.total.bytes) || 0) / 1048576 * 10) / 10) + ' MB / ' + ((usage.total && usage.total.count) || 0) + ' 个'
+        : (state.errors.sessionUsage ? '读不到' : '未统计'),
+      span: 12,
+      naturalHeight: true,
+      body: usageBody,
+    })
+
     return layoutDoctorRows(entries)
   }
 
@@ -3922,6 +4025,62 @@
           statusNode.textContent = '切换失败：' + e.message
           statusNode.dataset.tone = 'error'
         }
+      })
+  }
+
+  // ---- 会话体积（A22）----
+  // 只读统计：谁在吃盘、有没有单个会话超过 30MB。
+  // 归档按钮走两步：先 GET dry-run 看清单，再 POST confirm 才真搬（只搬不删）。
+  function loadSessionUsage() {
+    state.sessionUsageBusy = true
+    render()
+    return getJSON('/dsh-fish-world/sessions/usage')
+      .then(function (d) {
+        if (d && d.ok === false) throw new Error(d.error || '统计失败')
+        state.sessionUsage = d
+        delete state.errors.sessionUsage
+      })
+      .catch(function (e) { state.errors.sessionUsage = e.message })
+      .then(function () { state.sessionUsageBusy = false; render() })
+  }
+
+  /** dry-run：只列清单，一个文件都不动。 */
+  function loadSessionArchivePlan() {
+    state.sessionArchiveBusy = true
+    state.sessionArchiveConfirm = false
+    render()
+    return getJSON('/dsh-fish-world/sessions/archive')
+      .then(function (d) {
+        if (d && d.ok === false) throw new Error(d.error || '生成清单失败')
+        state.sessionArchive = d
+        delete state.errors.sessionArchive
+      })
+      .catch(function (e) { state.errors.sessionArchive = e.message })
+      .then(function () { state.sessionArchiveBusy = false; render() })
+  }
+
+  /** 真搬：必须带 confirm=true；后端没收到就不动文件。 */
+  function runSessionArchiveNow() {
+    state.sessionArchiveBusy = true
+    state.sessionArchiveMsg = { text: '正在搬运…', tone: '' }
+    render()
+    return postJSON('/dsh-fish-world/sessions/archive', { mode: 'write', confirm: true })
+      .then(function (d) {
+        if (d && d.ok) {
+          var moved = (d.data && d.data.moved) || []
+          var okMoved = moved.filter(function (m) { return !m.error })
+          state.sessionArchiveMsg = { text: '已搬走 ' + okMoved.length + ' 个会话（只搬不删，可恢复）', tone: 'success' }
+        } else {
+          state.sessionArchiveMsg = { text: '搬运失败：' + ((d && d.error) || '原因没返回'), tone: 'error' }
+        }
+      })
+      .catch(function (e) { state.sessionArchiveMsg = { text: '搬运失败：' + e.message, tone: 'error' } })
+      .then(function () {
+        state.sessionArchiveBusy = false
+        state.sessionArchiveConfirm = false
+        state.sessionArchive = null
+        render()
+        loadSessionUsage()
       })
   }
 
@@ -9730,6 +9889,13 @@
         .catch(function (e) { state.errors.doctorStorage = e.message }),
       // 整合范围卡也在这页：要 /hub 的 scope。
       loadHub(),
+      // 会话体积（A22）：只读统计，进来就拉一次；不在首屏（overview）里，别拖慢第一眼。
+      getJSON('/dsh-fish-world/sessions/usage')
+        .then(function (d) {
+          if (d && d.ok === false) throw new Error(d.error || '统计失败')
+          state.sessionUsage = d
+        })
+        .catch(function (e) { state.errors.sessionUsage = e.message }),
     ]).then(render)
     if (view === 'profile') return Promise.all([loadProfile(), loadPersona(), loadStorage()])
     // qzoneRuntime 也要一起读：空间栏要说清「今天写过日记没、发过没、额度还剩多少」。
