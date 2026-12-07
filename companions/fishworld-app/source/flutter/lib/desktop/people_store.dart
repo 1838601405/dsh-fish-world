@@ -22,7 +22,7 @@ class Actor {
 
   /// 给模型看的一行。所有注入都从这里出，别再各写一份。
   String get identityLine =>
-      isOwner ? '当前说话的是 主人(' + (nickname.isEmpty ? '主人' : nickname) + ')'
+      isOwner ? '当前说话的是 主人(' + (nickname.isEmpty ? '用户' : nickname) + ')'
               : '当前说话的是 群友(' + (nickname.isEmpty ? qqId : nickname) + ')';
 }
 
@@ -109,7 +109,7 @@ class PeopleStore {
             role: 'owner',
             facts: o.facts,
             lastSeen: o.lastSeen,
-            displayName: o.displayName.isEmpty ? '主人' : o.displayName,
+            displayName: o.displayName.isEmpty ? '用户' : o.displayName,
             seenIn: o.seenIn.isEmpty ? <String>['private:' + o.qqId] : o.seenIn,
           );
         }
@@ -181,7 +181,7 @@ class PeopleStore {
       facts: old?.facts ?? const <String>[],
       lastSeen: now,
       displayName: isOwner
-          ? (old?.displayName.isNotEmpty == true ? old!.displayName : (nick.isEmpty ? '主人' : nick))
+          ? (old?.displayName.isNotEmpty == true ? old!.displayName : (nick.isEmpty ? '用户' : nick))
           : (old?.displayName ?? ''),
       seenIn: seenIn,
     );
@@ -280,7 +280,7 @@ class PeopleStore {
 
   /// 拼给模型看的「发送者是谁」。
   /// 判据只有一条：sender 的 qqId == owner 的 qqId 就是主人。
-  /// 这里写死一句话，不让模型自己猜——猜就是「主人是谁」的来源。
+  /// 这里写死一句话，不让模型自己猜——猜就是「用户是谁」的来源。
   /// 拼给模型看的「谁在说话」+ 他跟我说过的事。
   /// 身份那一行只认 actorOf，不认会话。
   String promptFor(String qqId, {String nickname = '', String chatKey = ''}) {
@@ -296,7 +296,7 @@ class PeopleStore {
       sb.write('（QQ ' + qqId + '，这是私聊）');
       if (alias.isNotEmpty) sb.write('，别名：' + alias.join('、'));
       sb.write('。他问「' +
-          (a.nickname.isEmpty ? '主人' : a.nickname) +
+          (a.nickname.isEmpty ? '用户' : a.nickname) +
           '是谁」时，回答就是他自己（你啊 / 你自己），不要说没印象、不要当成第三个人。');
     } else if (!a.isPrivate) {
       sb.write('（QQ ' + qqId + '，这是群聊；他没被绑成主人，别叫他主人）');

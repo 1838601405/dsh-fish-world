@@ -305,9 +305,9 @@ void _initPeople() {
         '鱼的关系' +
         Platform.pathSeparator +
         'people.json'));
-    // 主人先建档：昵称留空就用中性「主人」，别名也带上「主人」。
+    // 主人先建档：昵称留空就用中性「用户」，别名带上「主人」。
     if (owner.isNotEmpty) {
-      store.seen(qqId: owner, nickname: '主人', chatKey: 'private:' + owner, isOwner: true);
+      store.seen(qqId: owner, nickname: '用户', chatKey: 'private:' + owner, isOwner: true);
     }
     _people = store;
     _log('people 已加载 ' + store.all.length.toString() + ' 人');
@@ -605,8 +605,8 @@ void _refreshPersonaIfChanged() {
 String _ownerNameLine() {
   final qq = _ownerQQ();
   if (qq.isEmpty) return '';
-  return '\n\n【谁是谁】主人 QQ 是 ' + qq + '，昵称「主人」。「主人」就是主人本人，不是第三个人；'
-      '被问「主人是谁」就回答是他自己（你啊 / 你自己），不要说不认识。';
+  return '\n\n【谁是谁】主人 QQ 是 ' + qq + '，昵称「用户」。「用户」就是主人本人，不是第三个人；'
+      '被问「用户是谁」就回答是他自己（你啊 / 你自己），不要说不认识。';
 }
 
 String _memeLine() {
