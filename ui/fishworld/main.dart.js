@@ -34039,11 +34039,11 @@ return A.w($async$a6P,r)},
 aUf(){var s=0,r=A.x(t.h),q,p
 var $async$aUf=A.y(function(a,b){if(a===1)return A.u(b,r)
 while(true)switch(s){case 0:s=3
-return A.k(A.a6P(A.yO().W("/dsh-fish-world/world/tools").j(0)),$async$aUf)
+return A.k(A.a6P(A.yO().W("/dsh-fish-world/tools").j(0)),$async$aUf)
 case 3:p=b
 if(p!=null){q=p
 s=1
-break}q=A.a6P("http://127.0.0.1:7799/api/world/tools")
+break}q=A.a6P("http://127.0.0.1:7799/api/tools")
 s=1
 break
 case 1:return A.v(q,r)}})
