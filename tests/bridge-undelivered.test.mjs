@@ -194,7 +194,7 @@ test('读文件优先：状态文件里有未投队列就直接用它，不打 H
   assert.equal(s.source, 'file', '要标出来源是文件')
 })
 
-test('文件不存在才退回 HTTP', async () => {
+test('文件不存在=没排队：count 0、不打 HTTP（/state 会 401）', async () => {
   const { mkdtempSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
@@ -206,17 +206,21 @@ test('文件不存在才退回 HTTP', async () => {
     fetchJson: async () => { httpCalled++; return { ok: true, 未投: [{ id: 'x', 文字: 'y' }] } }
   })
   const s = await client.status()
-  assert.equal(httpCalled, 1, '★ 文件没有时要用 HTTP 兜底')
-  assert.equal(s.count, 1)
+  // ★ A16（2026-12-07）：文件在的路径上不再打 HTTP —— 桥 /state 要本人鉴权，直连必 401。
+  assert.equal(httpCalled, 0, '文件路径已知时不该打 HTTP（会 401）')
+  assert.equal(s.ok, true, '没文件=没排队，是正常态')
+  assert.equal(s.count, 0)
 })
 
-test('文件在但坏 JSON → 退回 HTTP，不炸', async () => {
+test('状态文件坏 JSON，但排队文件可读 → 不炸、读排队文件（不走 HTTP）', async () => {
   const { mkdtempSync, writeFileSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
   const dir = mkdtempSync(join(tmpdir(), 'bridge-bad-'))
   const file = join(dir, 'qq-bridge-state.json')
   writeFileSync(file, '{ 坏掉的', 'utf8')
+  // 排队文件独立可读（坏状态文件不该连累它）
+  writeFileSync(join(dir, 'qq-排队.json'), JSON.stringify([{ message_id: 'm1', 文字: '一条' }]), 'utf8')
   let httpCalled = 0
   const client = createBridgeUndelivered({
     baseUrl: 'http://127.0.0.1:1',
@@ -224,8 +228,9 @@ test('文件在但坏 JSON → 退回 HTTP，不炸', async () => {
     fetchJson: async () => { httpCalled++; return { ok: true, 未投: [] } }
   })
   const s = await client.status()
-  assert.equal(httpCalled, 1, '坏文件要退回 HTTP')
-  assert.equal(s.ok, true)
+  assert.equal(httpCalled, 0, '读排队文件即可，不打 HTTP（会 401）')
+  assert.equal(s.ok, true, '坏状态文件也不能炸')
+  assert.equal(s.count, 1, '排队文件的 1 条要读出来')
 })
 
 test('生产默认 fileFirst=true（不显式关就优先读文件）', () => {
@@ -239,8 +244,7 @@ test('生产默认 fileFirst=true（不显式关就优先读文件）', () => {
 
 // ─────────────── A16（2026-12-07）：桥只给「待投」计数时的面板链路 ───────────────
 
-test('A16：桥状态文件只有水位、没有队列字段 ⇒ 回退问桥 /state 的 待投（不再死显示 0）', async () => {
-  // 造一个「只有上次/已转」的状态文件（桥 1.6.7 真实形态），断言还会去问 HTTP
+test('A16：状态文件无队列字段时，改读同目录 qq-排队.json（不走 /state 的鉴权墙）', async () => {
   const { mkdtempSync, writeFileSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
@@ -251,16 +255,26 @@ test('A16：桥状态文件只有水位、没有队列字段 ⇒ 回退问桥 /s
   const client = createBridgeUndelivered({
     stateFile,
     baseUrl: 'http://127.0.0.1:1234',
-    fetchJson: async (url) => {
-      asked += 1
-      assert.match(url, /\/dsh-qq-bridge\/state$/)
-      return { ok: true, 待投: 3 }
-    },
+    fetchJson: async () => { asked += 1; return { ok: true, 待投: 3 } },
   })
+  // 没有 qq-排队.json = 没排队 → count 0、ok true、且**不该**去打 HTTP（否则会吃 authentication_required）
+  const s0 = await client.status()
+  assert.equal(asked, 0, '★ 没排队文件时不能去打 /state（它要本人鉴权，会 401）')
+  assert.equal(s0.ok, true, '没排队是正常态，不是错误')
+  assert.equal(s0.count, 0, '没排队 = 0')
+
+  // 真有一个 2 条的排队文件 → 面板要读到 2（且仍不打 HTTP）
+  writeFileSync(join(d, 'qq-排队.json'), JSON.stringify([
+    { message_id: 'm1', 收到: Date.now(), 文字: '第一条', 昵称: '甲', 号码: 111 },
+    { message_id: 'm2', 收到: Date.now(), 文字: '第二条', 昵称: '乙', 号码: 222 },
+  ]), 'utf8')
   const s = await client.status()
-  assert.equal(asked, 1, '★ 文件没有队列字段时必须回退问桥（否则面板永远 0）')
-  assert.equal(s.count, 3, '待投计数要透出到面板')
-  assert.equal(s.supportsQueue, true, '有 待投 就算支持队列')
+  assert.equal(asked, 0, '有排队文件时也不该打 HTTP')
+  assert.equal(s.ok, true)
+  assert.equal(s.count, 2, '待投 2 条要透出到面板')
+  assert.equal(s.supportsQueue, true)
+  assert.equal(s.items[0].id, 'm1')
+  assert.equal(s.items[0].text, '第一条')
 })
 
 test('A16：桥有 /redeliver 路由（一键补投按钮有接口可打）', () => {
