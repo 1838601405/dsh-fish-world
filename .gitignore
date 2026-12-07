@@ -63,3 +63,5 @@ qq-bridge-diag.log
 fish-world-chat-api.json
 fish-world-model.json
 
+# 打包进 Web 的鱼世界数据快照（含真实日记/记忆/笔记，运行时由 /api 取数，本机回落用，不进公开仓）
+ui/fishworld/assets/assets/data/
