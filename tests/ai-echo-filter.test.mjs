@@ -367,3 +367,18 @@ test('模式表本身是可枚举的（便于以后加），且全部是正则',
     assert.ok(re instanceof RegExp, '模式表里只该有正则')
   }
 })
+
+// ★ 2026-12-07：AI 客服腔禁句（口径学自 reply-suggest 的 AI_VOICE 判据）
+//   「我是AI / 作为AI / 我可以帮你 / 需要我帮你」——她自己出站也不许说。
+test('AI 客服腔禁句：该拦的拦、不该拦的不误伤', () => {
+  const should = [
+    '我是AI，有问必答',
+    '作为一个AI语言模型，我不能',
+    '我可以帮你翻译这段',
+    '需要我帮你写吗？',
+    '作为助手，我建议',
+  ]
+  for (const s of should) assert.equal(shouldBlockAiEcho(s).blocked, true, '该拦：' + s)
+  const notShould = ['我是鱼', '我只是条鱼而已', '你帮我看看这个', '这个我也帮不上忙', '我在呢在呢']
+  for (const s of notShould) assert.equal(shouldBlockAiEcho(s).blocked, false, '误拦：' + s)
+})
