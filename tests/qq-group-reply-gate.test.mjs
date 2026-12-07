@@ -73,3 +73,16 @@ test('判据⑤：话题续接有窗口 —— 她很久没说话就回到攒批
   assert.equal(r({ text: '很久以后的无关话', parts: [] }, target, SELF), false,
     '超出续接窗口应回到攒批（否则等于永远全回）')
 })
+
+// ★ 2026-12-07 真机事故：群设 shy，主人只发了个「👍」（没 @），她照样回了一句。
+//   根因是「话题续接」排在档位判断前面 —— 她刚说过话的两分钟里，连 shy 都被绕过。
+test('判据⑥：shy 档下「刚说过话」也不能开闸 —— 只认点名', () => {
+  const box = inbox()
+  const r = box._shouldReplyForTest
+  box._markSpokeForTest('group:1') // 她刚刚在这个群说过话
+  assert.equal(r({ text: '👍', parts: [] }, GROUP_SHY, SELF), false,
+    'shy 的语义是「只认点名」：续接是给 quiet/normal/active/frenzy 的，不能把 shy 绕过')
+  // 点名仍然要回
+  assert.equal(r({ text: '', parts: [{ kind: 'at', id: SELF }] }, GROUP_SHY, SELF), true,
+    'shy 下 @ 到还是得回')
+})
