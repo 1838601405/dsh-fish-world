@@ -1,5 +1,28 @@
 # Changelog
 
+## 未发布
+
+- **面板首屏 —— CanvasKit 改走本地（A22 · 2026-12-07）**：`ui/fishworld/flutter_bootstrap.js` 的 loader
+  原本让 CanvasKit 从 `www.gstatic.com/flutter-canvaskit/<engine>/` 拉（每开一次面板两次外部往返，
+  大陆网络常年慢）。构建产物里已带本地 `canvaskit/`，改成相对 base href 的 `canvaskit/`；因为
+  `scripts/release.mjs` 会 prune 掉 `canvaskit/chromium`，变体显式写 `full`。同时把
+  `flutter_service_worker.js` 里 `flutter_bootstrap.js` 的清单哈希钉成固定标记，让已装旧 SW 的
+  profile 也能换掉缓存的旧 bootstrap（实测第 2 次刷新起生效）。两个文件都是 `flutter build web`
+  的自动产物，重建会覆盖 —— **重建后跑 `npm run web:canvaskit` 重打**（`scripts/patch-canvaskit.mjs`，幂等）。
+  实测（Edge/playwright 干净 profile）：`canvaskit.wasm/js` 从 gstatic 改为本地各 1 次，面板正常渲染
+  （`flt-glass-pane` 在、导航/对话文字在）；热态导航 load 372ms → 98ms、FCP 412ms → 212ms。
+  字体仍是外部的 `fonts.gstatic.com`（Roboto / Noto Sans SC 11 个 woff2）——**要 Flutter 重建才能本地化，本轮没动**。
+- **会话体积（A22 · 2026-12-07）**：新增 `lib/sessions.mjs` 与两条只读/受控路由。
+  `GET /dsh-fish-world/sessions/usage` 只读会话目录元数据（`session.v4.jsonl.zstd` 的 size + mtime，
+  不读内容、不 spawn 工具），返回 Top5 + 总数/总体积 + `overWarn`（单会话 > `SESSION_WARN_BYTES` = 30 MB
+  的具名常量，给面板「建议开新会话」用）；`GET|POST /dsh-fish-world/sessions/archive` 是归档工具
+  `$DSH_HOME/tools/session-archive.mjs` 的唯一出口：`execFile` + argv 数组（不拼 shell）、60s 超时、
+  默认 dry-run 只列清单，`POST {mode:'write', confirm:true}` 才 `--write`（缺 confirm ⇒ 400 `needConfirm`，
+  连工具都不调）；失败把工具 stderr 原文带回。只搬不删、可 `--restore` 搬回。
+  真机样本：23 个会话 / 76.7 MB，Top1 = 42.5 MB（`overWarn:true`）；dry-run 返回 21 条跳过原因。
+  判据 `tests/sessions-usage.test.mjs` 13 条；全量 `node scripts/run-tests.mjs` 2574 过 / 0 失败 / 3 skip。
+  面板侧卡片与 >30MB 提示按 Lead 安排另派（Flutter 源不在本仓）。
+
 ## 0.73.0 (2026-12-06)
 
 - 本次发版（2026-12-06）：① 语气词平衡——整段一个语气词都没有会像报告，fish-tone 兜一层确定性：干巴就补 1 个、句尾堆叠收敛到 ≤1/句，代码/数字/路径不碰（`dsh-fish-tone` A4 §二④）。② 检索前 Edge 保活——`tools/multi-search.mjs` 先探 `127.0.0.1:9222`，没起就后台最小化拉起已登录 profile 的 Edge 再连，拉不起来明确报「通道未就绪」不再静默全空（A7）。③ 平台页补微信/抖音两个入口（只读状态卡，A10）。④ 鱼「做个图」`make-image`（HTML→无头 Edge→PNG）+ 群聊可绑会话（含群会话受限工具白名单：群里只放做图/表情/检索/发回本群，pwsh/写文件/发任意文件一律拒）+ 群里没点名不逐条回（A11）。⑤ 鱼的收藏标签太多就杂——默认只露常用前 8 个 +「更多/收起」。

@@ -64,6 +64,8 @@ for (const file of [
   'lib/records.mjs',
   'lib/person-records.mjs',
   'lib/sherlock.mjs',
+  // 会话体积（A22）：只读 Top5 + 归档工具出口（只搬不删）。
+  'lib/sessions.mjs',
   'lib/fspick.mjs',
   // 整合层：范围清单（hub）、时间线（actions）、记忆中枢（memory-hub）、
   // 记忆便签排版（memory-brief）、衣柜双写（fish-memory-bridge）、鱼的风格（fish-tone 只读）。
@@ -113,7 +115,7 @@ const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
 if (!patch.includes('fish-world')) problems.push('cordis.patch.yml 没挂载 id')
 if (patch.includes('name: dsh-whale-widget')) problems.push('dsh-whale-widget 应按运行时检测处理，不要由本包重复装配')
 
-for (const module of ['config', 'bus', 'qq', 'astrbot', 'fish-roles', 'sdk', 'loader', 'tool', 'http', 'market', 'world', 'qzone', 'stickers', 'env', 'storage', 'activity', 'records', 'person-records', 'sherlock', 'fspick', 'media-tools', 'bili-persona-sync', 'memory-digest']) {
+for (const module of ['config', 'bus', 'qq', 'astrbot', 'fish-roles', 'sdk', 'loader', 'tool', 'http', 'market', 'world', 'qzone', 'stickers', 'env', 'storage', 'activity', 'records', 'person-records', 'sherlock', 'fspick', 'media-tools', 'bili-persona-sync', 'memory-digest', 'sessions']) {
   try {
     await import(pathToFileURL(join(root, 'lib', `${module}.mjs`)).href)
   } catch (error) {
