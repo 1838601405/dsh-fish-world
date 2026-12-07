@@ -111,23 +111,28 @@
                   {
                       "id":  "transcribe",
                       "name":  "长音频转写",
-                      "summary":  "长音频分段转文字（第二批，动作尚未接入）",
+                      "summary":  "长音频/视频分段转文字（本地 faster-whisper，带时间戳）",
                       "kind":  "python",
                       "needs":  [
                                     {
                                         "type":  "python-pkg",
-                                        "name":  "sherpa_onnx"
+                                        "name":  "faster_whisper"
+                                    },
+                                    {
+                                        "type":  "python-pkg",
+                                        "name":  "av"
                                     }
                                 ],
                       "install":  {
-                                      "windows":  "python -m pip install --user sherpa-onnx",
-                                      "note":  "第二批，动作未接入"
+                                      "windows":  "python -m pip install --user faster-whisper \"av\u003c19\"",
+                                      "note":  "本机已装 faster-whisper 1.2.1 + av 12.3.0；模型首次会下 ~500MB（small）"
                                   },
                       "use":  {
                                   "action":  "transcribe",
                                   "params":  [
                                                  "input",
-                                                 "chunkSec"
+                                                 "lang",
+                                                 "maxSeconds"
                                              ]
                               },
                       "example":  "fish_world action=transcribe input=\"素材/音频.m4a\"",

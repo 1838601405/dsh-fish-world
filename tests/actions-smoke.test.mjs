@@ -160,6 +160,7 @@ function buildTool(overrides = {}) {
     // ★ A13/A14：工具目录（探测走桩，不真跑 python）+ 抠图桩，让 tools/tool-info/cutout 走通实现。
     toolCatalog: createToolCatalog({ probe: () => ({ ok: true, detail: '' }) }),
     cutout: { run: async () => ({ ok: true, content: '抠图完成（桩）' }) },
+    transcribe: { run: async () => ({ ok: true, content: '转写完成（桩）' }) },
   }
   return { tool: buildEcosystemTool({ ...base, webResearch: FAKE_WEB_RESEARCH, ...overrides }), audits }
 }
@@ -198,6 +199,7 @@ const ARGS = {
   'tool-info': { id: 'cutout' },
   'tool-install': { id: 'cutout' },
   cutout: { input: '素材/图.png' },
+  transcribe: { input: '素材/音频.m4a' },
 }
 
 const ACTIONS = [
@@ -208,7 +210,7 @@ const ACTIONS = [
   'qzone-status', 'qzone-feeds', 'qzone-comments', 'qzone-post', 'qzone-diary', 'qzone-like',
   'qzone-comment', 'qzone-reply', 'astrbot-tools', 'astrbot-tool', 'qqagent-tools', 'qqagent-tool',
   'video', 'web-research',
-  'tools', 'tool-info', 'tool-install', 'cutout',
+  'tools', 'tool-info', 'tool-install', 'cutout', 'transcribe',
 ]
 
 // 服务齐全时允许失败的动作：每一条都要写清「为什么它可以失败」。
