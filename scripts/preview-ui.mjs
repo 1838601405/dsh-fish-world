@@ -333,6 +333,34 @@ const stub = {
     items: [],
     node: { version: 'v22.0.0', ok: true },
   },
+  // 会话体积（A22）：给一组真形状的假数据，好让 Top5 与「>30MB 标红」在预览里看得见。
+  // 数值取的是本机实测量级（最大那个确实 40+MB），不是随手编的。
+  '/dsh-fish-world/sessions/usage': {
+    ok: true,
+    root: 'C:\\Users\\preview\\.dsh\\sessions',
+    exists: true,
+    warnBytes: 30 * 1024 * 1024,
+    warnMb: 30,
+    total: { count: 23, bytes: 76.1 * 1024 * 1024, mb: 76.1 },
+    top: [
+      { id: 'session-b104bb7a', title: '蓝鲸娘 · 规划', bytes: 42.8 * 1024 * 1024 },
+      { id: 'session-d8f68bdf', title: '', bytes: 12.2 * 1024 * 1024 },
+      { id: 'session-7b0a9aa1', title: '专职', bytes: 9.0 * 1024 * 1024 },
+      { id: 'session-4c7ec51b', title: '整理', bytes: 3.3 * 1024 * 1024 },
+      { id: 'session-39e196bf', title: '鱼鱼', bytes: 2.6 * 1024 * 1024 },
+    ],
+    warn: [{ id: 'session-b104bb7a', title: '蓝鲸娘 · 规划', bytes: 42.8 * 1024 * 1024 }],
+  },
+  '/dsh-fish-world/sessions/archive': {
+    ok: true,
+    mode: 'dry-run',
+    data: {
+      candidates: [
+        { id: 'session-1ef5f312', title: '很久没开的那间', mb: 8.4 },
+        { id: 'session-b18c8527', title: '', mb: 5.1 },
+      ],
+    },
+  },
   '/dsh-fish-world/doctor/storage': {
     ok: true,
     audit: {
