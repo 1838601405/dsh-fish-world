@@ -1,3 +1,8 @@
+// ★ dsh-fish-world 补丁（A22 · 2026-12-07）：本文件是 `flutter build web` 自动生成的，重建会覆盖。
+//   下面 flutter_bootstrap.js 的哈希被换成固定标记，不是改产物内容 —— 是让「已经装过旧 SW 的
+//   浏览器」认出脚本变了 ⇒ 装新 SW ⇒ activate 时丢掉旧 bootstrap 缓存，重新取打过 canvaskit
+//   本地化的那份（否则老 profile 永远发旧缓存，补丁等于没打）。
+//   ⚠ 重建后跑 `npm run web:canvaskit` 重打。
 'use strict';
 const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
@@ -40,8 +45,8 @@ const RESOURCES = {"assets/AssetManifest.bin": "2ebef4334ffc6a7c9dadd737801137fe
 "favicon.png": "a985b822abdf758c145c2d9a1e4e9265",
 "flutter.js": "83d881c1dbb6d6bcd6b42e274605b69c",
 "flutter.js.gz": "2e4b5598efbff6f50c3eee216258127d",
-"flutter_bootstrap.js": "89e437e92ed11f139ca761b0efb87194",
-"flutter_bootstrap.js.gz": "0c08536f73ba556a99ae70751db3ab7d",
+"flutter_bootstrap.js": "dshpatch-20261207-canvaskit-local",
+"flutter_bootstrap.js.gz": "dshpatch-20261207-canvaskit-local-gz",
 "flutter_service_worker.js.gz": "c997dee8326c0897ca7cd18731668d9c",
 "icons/Icon-192.png": "ac9a721a12bbc803b44f645561ecb1e1",
 "icons/Icon-512.png": "96e752610906ba2a93c65f8abe1645f1",
