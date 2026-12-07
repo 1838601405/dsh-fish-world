@@ -202,6 +202,9 @@
     doctorDep: null,
     doctorUpdate: null,
     doctorBusy: false,
+    // 联网查新版单独一个忙标记：它走 8 秒的网络请求，别和「依赖检查」抢同一个 doctorBusy，
+    // 否则查新版卡住时连依赖检查、一键更新都点不动。
+    doctorUpdateBusy: false,
     // 「更新检查」卡里一键更新的结果（就近显示，不必滑到依赖检查卡去看）
     doctorUpdateMsg: null,
     doctorStorage: null,
@@ -429,6 +432,28 @@
       if (!r.ok) return readError(r).then(function (e) { throw e })
       return r.json()
     })
+  }
+
+  // 带硬超时的 GET：联网查新版这类慢请求，超时就 abort 并如实报「超时」，
+  // 绝不让界面无限转圈（主人 2026-12-07：点更新卡 8 秒没反馈，要能停）。
+  function getJSONWithTimeout(path, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null
+    var timer = null
+    var timed = new Promise(function (_, reject) {
+      timer = setTimeout(function () {
+        if (ctl) { try { ctl.abort() } catch (e) {} }
+        reject(new Error('查询超时（超过 ' + Math.round(ms / 1000) + ' 秒没响应），稍后再试'))
+      }, ms)
+    })
+    var req = fetch(path, { cache: 'no-store', credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) return readError(r).then(function (e) { throw e })
+        return r.json()
+      })
+    return Promise.race([req, timed]).then(
+      function (v) { clearTimeout(timer); return v },
+      function (e) { clearTimeout(timer); throw e },
+    )
   }
 
   function postJSON(path, body) {
@@ -3127,14 +3152,23 @@
     }
 
     upBody.push(h('div', { class: 'fw-btn-row' }, [
-      quietButton(state.doctorBusy ? '检查中…' : (up ? '重新检查' : '更新检查'), function () {
-        if (state.doctorBusy) return
-        state.doctorBusy = true
+      quietButton(state.doctorUpdateBusy ? '检查中…' : (up ? '重新检查' : '更新检查'), function () {
+        if (state.doctorUpdateBusy) return
+        // 点了立刻给反馈，不让界面干等：先亮「正在联网查新版…」，再发请求（带 10 秒硬超时）。
+        state.doctorUpdateBusy = true
+        state.doctorUpdateMsg = { text: '正在联网查新版…（最多 8 秒）', tone: '' }
         render()
-        getJSON('/dsh-fish-world/doctor/update?force=1')
-          .then(function (d) { state.doctorUpdate = d; delete state.errors.doctorUpdate })
-          .catch(function (e) { state.errors.doctorUpdate = e.message })
-          .then(function () { state.doctorBusy = false; render() })
+        getJSONWithTimeout('/dsh-fish-world/doctor/update?force=1', 10000)
+          .then(function (d) {
+            state.doctorUpdate = d
+            delete state.errors.doctorUpdate
+            state.doctorUpdateMsg = null
+          })
+          .catch(function (e) {
+            state.errors.doctorUpdate = e.message
+            state.doctorUpdateMsg = { text: '查新版失败：' + e.message, tone: 'error' }
+          })
+          .then(function () { state.doctorUpdateBusy = false; render() })
       }),
       // 一键更新：查到新版后就在这儿直接装，不必再去「依赖检查」卡找。
       // 主体动作与那张卡里的是同一个接口（POST /deps/install），所以行为一致、
@@ -3160,8 +3194,8 @@
             })
             .then(function () {
               state.doctorBusy = false
-              // 更新完重新联网查一次，把「有新版」清掉，别让旧数字留在卡上
-              return getJSON('/dsh-fish-world/doctor/update?force=1')
+              // 更新完重新联网查一次，把「有新版」清掉，别让旧数字留在卡上（同样带超时，不卡）。
+              return getJSONWithTimeout('/dsh-fish-world/doctor/update?force=1', 10000)
                 .then(function (d) { state.doctorUpdate = d })
                 .catch(function () {})
             })
