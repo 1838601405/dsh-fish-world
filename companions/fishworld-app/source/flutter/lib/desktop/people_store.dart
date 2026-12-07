@@ -105,7 +105,7 @@ class PeopleStore {
         if (o.qqId.isNotEmpty && !_byQQ.containsKey(o.qqId)) {
           _byQQ[o.qqId] = PersonEntry(
             qqId: o.qqId,
-            names: o.names.isEmpty ? const <String>['主人', '主人'] : o.names,
+            names: o.names.isEmpty ? const <String>['主人'] : o.names,
             role: 'owner',
             facts: o.facts,
             lastSeen: o.lastSeen,

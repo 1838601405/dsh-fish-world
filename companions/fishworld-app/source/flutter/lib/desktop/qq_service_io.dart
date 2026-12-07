@@ -305,7 +305,7 @@ void _initPeople() {
         '鱼的关系' +
         Platform.pathSeparator +
         'people.json'));
-    // 主人先建档：昵称默认「主人」，别名带上「主人」。
+    // 主人先建档：昵称留空就用中性「主人」，别名也带上「主人」。
     if (owner.isNotEmpty) {
       store.seen(qqId: owner, nickname: '主人', chatKey: 'private:' + owner, isOwner: true);
     }
