@@ -1,6 +1,6 @@
 // A14 重启后自检（纯本地）
 // 用法：node tools/check-tool-catalog.mjs [端口]
-// 端口默认 56896；不带端口只做文件级检查，带上就顺带打一次 /world/tools。
+// 端口默认 56896；不带端口只做文件级检查，带上就顺带打一次 /dsh-fish-world/tools。
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -33,7 +33,7 @@ ok('ACTIONS 有 tools/tool-info/tool-install',
 ok('有 cutout 分支', /action === 'cutout'/.test(toolSrc))
 
 const httpSrc = existsSync(join(root, 'lib', 'http.mjs')) ? readFileSync(join(root, 'lib', 'http.mjs'), 'utf8') : ''
-ok('有 /world/tools 路由', /path: `\$\{prefix\}\/tools`/.test(httpSrc))
+ok('有 /dsh-fish-world/tools 路由', /path: `\$\{prefix\}\/tools`/.test(httpSrc))
 
 const idxSrc = existsSync(join(root, 'lib', 'index.js')) ? readFileSync(join(root, 'lib', 'index.js'), 'utf8') : ''
 ok('工具摘要进常驻系统提示（判据11）', /fish-world-tools/.test(idxSrc))
@@ -42,11 +42,11 @@ ok('工具摘要进常驻系统提示（判据11）', /fish-world-tools/.test(id
 const port = process.argv[2]
 if (port) {
   try {
-    const res = await fetch(`http://127.0.0.1:${port}/dsh-fish-world/world/tools`)
+    const res = await fetch(`http://127.0.0.1:${port}/dsh-fish-world/tools`)
     const j = await res.json()
-    ok(`GET /world/tools 通（${port}）`, j.ok === true, `items=${(j.items || []).length}`)
+    ok(`GET /tools 通（${port}）`, j.ok === true, `items=${(j.items || []).length}`)
   } catch (e) {
-    ok(`GET /world/tools 通（${port}）`, false, '连不上 —— DSH 还没重启？')
+    ok(`GET /tools 通（${port}）`, false, '连不上 —— DSH 还没重启？')
   }
 }
 
